@@ -1,6 +1,6 @@
-# Lucid Nightmares: Duel Rules (draft 1)
+# Lucid Nightmares: Duel Rules (version 1)
 
-Status: **draft for review**. Every number here is a default that circle rules and tarot cards can change.
+Status: **approved on 2026-12-16**. Every number here is a default that circle rules and tarot cards can change.
 Drafted with Claude (AI) on 2026-12-16; record changes made by the team below.
 
 ## 1. Goal
@@ -116,13 +116,14 @@ Examples, not decided yet:
 - Every change produces an **event** (card drawn, creature summoned, attack declared, damage dealt...).
   The duel screen animates events; playstyle tracking for the Devil counts them.
 
-## Open questions
+## Decisions
 
-1. Is "Sanity" a good name for life points, or plain "Life"?
-2. Should creatures be able to be **set face down** (hidden) like traps? Default: no, simpler.
-3. Deck running out: instant loss (default), or lose 2 Sanity per missing card?
-4. Should the player be able to choose which trap fires? Default: no, the leftmost fires.
+1. Life points are called **Sanity**.
+2. Creatures **cannot** be set face down.
+3. Drawing from an empty deck is an **instant loss**.
+4. The player does **not** choose which trap fires; the leftmost ready one does.
 
 ## Change log
 
 - 2026-12-16: draft 1 written by Claude from the team's game concept.
+- 2026-12-16: approved by Dimitar; the open questions were settled with the proposed defaults.
