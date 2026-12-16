@@ -25,8 +25,9 @@ namespace LucidNightmares.Tests
             var player = Object.FindAnyObjectByType<PlayerController>();
             yield return Screenshots.Save("day");
 
-            yield return Walk(player, Vector2.right, 0.5f);
-            Assert.Greater(player.transform.position.x, 1f);
+            // Only a short way: the test character stands further to the right.
+            yield return Walk(player, Vector2.right, 0.2f);
+            Assert.Greater(player.transform.position.x, 0.5f);
 
             yield return Walk(player, Vector2.up, 3f);
             Assert.Less(player.transform.position.y, 4.6f, "Walked through the north wall.");

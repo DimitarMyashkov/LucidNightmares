@@ -18,5 +18,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-16 | `Assets/_Game/Data/` | Invented the 30 placeholder cards: names, numbers, effects, flavour text, and two decks | |
 | 2026-12-16 | `Assets/_Game/Art/Placeholders/` | Placeholder sprites, drawn by code Claude wrote (no image generator) | To be replaced by the artist |
 | 2026-12-16 | `Assets/_Game/Scenes/`, `UI/`, `Tests/PlayMode/` | Generated the scenes and styles; wrote and ran the tests | |
+| 2026-12-16 | Interaction and dialogue scripts, `Dialogue.uss`, test rooms, `Docs/WritingDialogue.md` | Wrote the code, scene and tests; added the Ink plugin (by inkle, not AI) | Approved Ink; keeps the story for themselves |
+| 2026-12-16 | `Assets/_Game/Dialogue/TestRoom.ink` | Wrote placeholder test lines only, no story | The story will be written by the team |
 
 **Music:** none yet, no AI use. **Code:** written by Claude where listed above.

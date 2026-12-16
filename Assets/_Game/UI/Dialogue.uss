@@ -1,0 +1,22 @@
+Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
+
+.prompt {
+    position: absolute; bottom: 40px; align-self: center; font-size: 28px; padding: 8px 22px;
+    background-color: rgba(20, 14, 34, 0.9); border-radius: 8px;
+}
+.dialogue {
+    position: absolute; left: 160px; right: 160px; bottom: 32px; min-height: 260px; flex-direction: row;
+    padding: 20px; border-width: 3px; border-radius: 12px; border-color: rgb(150, 120, 200);
+    background-color: rgba(20, 14, 34, 0.96);
+}
+.portrait { width: 220px; height: 220px; margin-right: 24px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.body { flex-grow: 1; }
+.speaker { font-size: 28px; -unity-font-style: bold; color: rgb(240, 222, 140); margin-bottom: 8px; }
+.line { font-size: 30px; }
+.choices { margin-top: 12px; align-items: flex-start; }
+.choice {
+    font-size: 26px; margin: 4px 0; padding: 6px 18px; border-radius: 6px; border-width: 2px;
+    border-color: rgb(150, 120, 200); background-color: rgb(58, 42, 92); color: rgb(240, 236, 250);
+}
+.choice:hover { background-color: rgb(92, 68, 140); }
+.more { font-size: 18px; color: rgb(150, 140, 180); margin-top: auto; align-self: flex-end; }

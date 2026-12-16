@@ -81,24 +81,71 @@ namespace LucidNightmares.EditorTools
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), DuelScene);
         }
 
+        /// <summary>Replaces the test rooms with a freshly built copy, discarding edits to that scene.</summary>
+        [MenuItem("Lucid Nightmares/Rebuild Test Rooms")]
+        public static void RebuildDay()
+        {
+            BuildDay();
+            AssetDatabase.SaveAssets();
+        }
+
         private static void BuildDay()
         {
             var floor = PlaceholderArt.Tile("floor", new Color32(84, 66, 74, 255), new Color32(62, 48, 58, 255));
             var wall = PlaceholderArt.Tile("wall", new Color32(46, 40, 66, 255), new Color32(96, 86, 128, 255));
             var player = PlaceholderArt.Character("player", new Color32(70, 120, 170, 255));
+            var npc = PlaceholderArt.Character("test_character", new Color32(150, 110, 60, 255));
+            var portrait = PlaceholderArt.Portrait("test_character", new Color32(150, 110, 60, 255));
             var bed = PlaceholderArt.Block("bed", 48, 64, new Color32(170, 70, 80, 255), new Color32(60, 30, 40, 255));
+            var key = PlaceholderArt.Block("key", 16, 16, new Color32(230, 200, 80, 255), new Color32(90, 70, 20, 255));
+            var door = PlaceholderArt.Block("door", 32, 48, new Color32(120, 80, 50, 255), new Color32(50, 30, 20, 255));
+            var chest = PlaceholderArt.Block("chest", 40, 32, new Color32(130, 90, 60, 255), new Color32(50, 30, 20, 255));
+            var story = CompiledStory("Assets/_Game/Dialogue/TestRoom");
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var panel = Panel();
             var camera = AddCamera(4.5f);
             new GameObject("Global Light").AddComponent<Light2D>().lightType = Light2D.LightType.Global;
 
-            Tiled("Floor", floor, Vector2.zero, new Vector2(12, 8), -10, false);
-            Tiled("Wall North", wall, new Vector2(0, 4.5f), new Vector2(14, 1), 0, true);
-            Tiled("Wall South", wall, new Vector2(0, -4.5f), new Vector2(14, 1), 0, true);
-            Tiled("Wall West", wall, new Vector2(-6.5f, 0), new Vector2(1, 8), 0, true);
-            Tiled("Wall East", wall, new Vector2(6.5f, 0), new Vector2(1, 8), 0, true);
+            Room("Bedroom", floor, wall, Vector2.zero);
+            Room("Hallway", floor, wall, new Vector2(20, 0));
 
-            Prop("Bed", bed, new Vector2(-4.5f, 2.5f), true);
+            var ui = new GameObject("Dialogue Box");
+            ui.SetActive(false);
+            ui.AddComponent<UIDocument>().panelSettings = panel;
+            var dialogue = ui.AddComponent<DialogueBox>();
+            dialogue.story = story;
+            dialogue.styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/_Game/UI/Dialogue.uss");
+            dialogue.portraits.Add(new DialogueBox.PortraitEntry { id = "test", sprite = portrait });
+            ui.SetActive(true);
+
+            var bedProp = Prop("Bed", bed, new Vector2(-4.5f, 2.5f), true).AddComponent<Examine>();
+            bedProp.knot = "bed";
+
+            var character = Prop("Test Character", npc, new Vector2(2.5f, 1.5f), true).AddComponent<Examine>();
+            character.knot = "character";
+            character.prompt = "Talk";
+
+            var keyProp = Prop("Key", key, new Vector2(-3f, -2.5f), true);
+            keyProp.GetComponent<Collider2D>().isTrigger = true;
+            var pickup = keyProp.AddComponent<Pickup>();
+            pickup.itemId = "test_key";
+            pickup.knot = "key";
+            pickup.prompt = "Pick up";
+
+            var chestProp = Prop("Chest", chest, new Vector2(23f, 2f), true).AddComponent<Examine>();
+            chestProp.knot = "chest";
+
+            var toHallway = Doorway("Door to Hallway", door, new Vector2(5.5f, 0));
+            var toBedroom = Doorway("Door to Bedroom", door, new Vector2(14.5f, 0));
+            var inHallway = new GameObject("Arrive in Hallway").transform;
+            inHallway.position = new Vector3(15.7f, 0, 0);
+            var inBedroom = new GameObject("Arrive in Bedroom").transform;
+            inBedroom.position = new Vector3(4.3f, 0, 0);
+            toHallway.destination = inHallway;
+            toHallway.requiredItem = "test_key";
+            toHallway.lockedKnot = "locked_door";
+            toBedroom.destination = inBedroom;
 
             var hero = new GameObject("Player") { tag = "Player" };
             var renderer = hero.AddComponent<SpriteRenderer>();
@@ -114,10 +161,42 @@ namespace LucidNightmares.EditorTools
             feet.offset = new Vector2(0, -0.5f);
             hero.AddComponent<PlayerController>().actions =
                 AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Settings/InputSystem_Actions.inputactions");
+            hero.AddComponent<PlayerInteractor>().dialogue = dialogue;
 
             camera.gameObject.AddComponent<CameraFollow>().target = hero.transform;
 
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), DayScene);
+        }
+
+        /// <summary>The Ink plugin normally writes the .json itself; this covers a first import from the command line.</summary>
+        private static TextAsset CompiledStory(string pathWithoutExtension)
+        {
+            var json = pathWithoutExtension + ".json";
+            if (!File.Exists(json))
+            {
+                var source = File.ReadAllText(pathWithoutExtension + ".ink");
+                File.WriteAllText(json, new Ink.Compiler(source).Compile().ToJson());
+                AssetDatabase.ImportAsset(json);
+            }
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(json);
+        }
+
+        private static void Room(string name, Sprite floor, Sprite wall, Vector2 centre)
+        {
+            Tiled($"{name} Floor", floor, centre, new Vector2(12, 8), -10, false);
+            Tiled($"{name} Wall North", wall, centre + new Vector2(0, 4.5f), new Vector2(14, 1), 0, true);
+            Tiled($"{name} Wall South", wall, centre + new Vector2(0, -4.5f), new Vector2(14, 1), 0, true);
+            Tiled($"{name} Wall West", wall, centre + new Vector2(-6.5f, 0), new Vector2(1, 8), 0, true);
+            Tiled($"{name} Wall East", wall, centre + new Vector2(6.5f, 0), new Vector2(1, 8), 0, true);
+        }
+
+        private static Door Doorway(string name, Sprite sprite, Vector2 position)
+        {
+            var prop = Prop(name, sprite, position, true);
+            prop.GetComponent<Collider2D>().isTrigger = true;
+            var door = prop.AddComponent<Door>();
+            door.prompt = "Open";
+            return door;
         }
 
         private static void Tiled(string name, Sprite sprite, Vector2 position, Vector2 size, int order, bool solid)

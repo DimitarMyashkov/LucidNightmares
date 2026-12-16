@@ -10,8 +10,11 @@ namespace LucidNightmares.Game
         public InputActionAsset actions;
         public float speed = 4f;
 
-        /// <summary>Dialogue and menus switch this off.</summary>
+        /// <summary>Menus and cutscenes switch this off.</summary>
         public bool CanMove { get; set; } = true;
+
+        /// <summary>Set while a conversation is open, separately from CanMove.</summary>
+        public bool IsTalking { get; set; }
 
         /// <summary>Lets tests and cutscenes walk the player without a keyboard.</summary>
         public Vector2? MoveOverride { get; set; }
@@ -40,7 +43,7 @@ namespace LucidNightmares.Game
 
         private void FixedUpdate()
         {
-            var input = CanMove ? MoveOverride ?? _move.ReadValue<Vector2>() : Vector2.zero;
+            var input = CanMove && !IsTalking ? MoveOverride ?? _move.ReadValue<Vector2>() : Vector2.zero;
             input = Vector2.ClampMagnitude(input, 1f);
             _body.linearVelocity = input * speed;
 

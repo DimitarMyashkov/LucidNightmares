@@ -24,8 +24,8 @@ namespace LucidNightmares.Tests
             var previousPanelTarget = panel != null ? panel.targetTexture : null;
             var previousCameraTarget = camera != null ? camera.targetTexture : null;
 
+            if (camera != null) camera.targetTexture = target;
             if (panel != null) panel.targetTexture = target;
-            else if (camera != null) camera.targetTexture = target;
             for (var i = 0; i < 20; i++) yield return null;
 
             var active = RenderTexture.active;

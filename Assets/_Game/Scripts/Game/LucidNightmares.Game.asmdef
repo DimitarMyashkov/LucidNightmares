@@ -3,7 +3,8 @@
     "rootNamespace": "LucidNightmares.Game",
     "references": [
         "LucidNightmares.Duel",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Ink-Libraries"
     ],
     "autoReferenced": true
 }
