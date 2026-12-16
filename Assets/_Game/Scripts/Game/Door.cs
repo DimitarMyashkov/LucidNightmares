@@ -16,6 +16,7 @@ namespace LucidNightmares.Game
                 player.dialogue.StartDialogue(lockedKnot);
                 return;
             }
+            AudioManager.Play(Sfx.Door);
             player.Teleport(destination.position);
         }
     }

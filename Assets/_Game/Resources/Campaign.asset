@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2123669afca5860e3b9dd08eb5a11545, type: 3}
+  m_Name: Campaign
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.Campaign
+  starterDeck: {fileID: 11400000, guid: 64e6042470a823bed97f896d2621f0a7, type: 2}
+  library:
+  - {fileID: 11400000, guid: 38f1a3bbac0371869a3988d1542a2bd4, type: 2}
+  - {fileID: 11400000, guid: 3f7c3e4c178e7d2fcae40bf645aa4522, type: 2}
+  - {fileID: 11400000, guid: 00e81c831968fa7028f4daeb80750e3d, type: 2}
+  - {fileID: 11400000, guid: 000aae4a66bd0444bbb8d468b6afe53a, type: 2}
+  - {fileID: 11400000, guid: 7f5170852cd4e0f72b522df696758b54, type: 2}
+  - {fileID: 11400000, guid: acfd863e7cc4c73a5b3401171306b697, type: 2}
+  - {fileID: 11400000, guid: 119ef6617a9d540b1a4c93b94cf50bbf, type: 2}
+  - {fileID: 11400000, guid: 3ec2d4b0056caf061ac491c9ce75b0e8, type: 2}
+  - {fileID: 11400000, guid: 3f0c97609a61b559085043bff931bdd9, type: 2}
+  - {fileID: 11400000, guid: 9628fa8ea803efb1a9951661f3165473, type: 2}
+  - {fileID: 11400000, guid: e11f9380d8d905aee83dd972ec91cb2e, type: 2}
+  - {fileID: 11400000, guid: 796674d5ad45238efb33d26d18594fe3, type: 2}
+  - {fileID: 11400000, guid: 4cd65b71ef0d941bba4d98f8fd49c125, type: 2}
+  - {fileID: 11400000, guid: 7c361a2e2ad9db656916c50dd1c73e04, type: 2}
+  - {fileID: 11400000, guid: 34fba9920fced1e9cacddfa090a904bb, type: 2}
+  - {fileID: 11400000, guid: 06787773493777adf8e6bf53d7f858c6, type: 2}
+  - {fileID: 11400000, guid: c2213e75d6e4cc08f8eda98f941323e1, type: 2}
+  - {fileID: 11400000, guid: 993a47d354f1e0660857f1d3273ffaed, type: 2}
+  - {fileID: 11400000, guid: 2e991275d00bd07148587c08e355ccdd, type: 2}
+  - {fileID: 11400000, guid: ebc72eea4bf983f2c93a7b4a81d77dd6, type: 2}
+  - {fileID: 11400000, guid: 5a75b4900e11c9838acf32b691f5d29d, type: 2}
+  - {fileID: 11400000, guid: f4f53496a35e4e49e83a92ab58a9b938, type: 2}
+  - {fileID: 11400000, guid: e964a1ecf3e5a75dd81564c332421b14, type: 2}
+  - {fileID: 11400000, guid: ad98c54b225f9e7f69ed537fb3d5b571, type: 2}
+  - {fileID: 11400000, guid: 172245fd51d36e871bb2cb1027bec056, type: 2}
+  - {fileID: 11400000, guid: 1a2277b9220e1afac89e0f1570a3d8c8, type: 2}
+  - {fileID: 11400000, guid: 31fba34a81326940388062ca712df468, type: 2}
+  - {fileID: 11400000, guid: 970558460b629069389634698788edcf, type: 2}
+  - {fileID: 11400000, guid: 28d8a97f79d8aa6efac7aea599f1038f, type: 2}
+  - {fileID: 11400000, guid: 038430a5f793ed01bb0f2b6db9843cda, type: 2}
+  devilAgainstCreatures: {fileID: 11400000, guid: 22936c4509c325dfba98507a88de474a, type: 2}
+  devilAgainstSpells: {fileID: 11400000, guid: 200f1ef7c50929c03a82b3b547f4e4aa, type: 2}
+  devilAgainstTraps: {fileID: 11400000, guid: 249411a81ca15a71d95ff6c19fd8b38c, type: 2}
+  acts:
+  - title: Prologue
+    dayScene: DayPrologue
+    circle: 0
+    tarotAfter: 1
+    devil: 0
+    duelMusic: Duel
+    encounters:
+    - opponentName: The rival
+      deck: {fileID: 11400000, guid: 405b1ea549245c451b2e8ef963ff3128, type: 2}
+      reward: {fileID: 11400000, guid: ad98c54b225f9e7f69ed537fb3d5b571, type: 2}
+      opponentSanity: 8
+      tutorial: 1
+      introKnot: prologue_1_intro
+      winKnot: prologue_1_win
+  - title: 'Act I: Limbo'
+    dayScene: DayLimbo
+    circle: 1
+    tarotAfter: 1
+    devil: 0
+    duelMusic: Duel
+    encounters:
+    - opponentName: A fiend
+      deck: {fileID: 11400000, guid: e50981c5e847d3f0c8f3373ef3ca5151, type: 2}
+      reward: {fileID: 11400000, guid: 3f0c97609a61b559085043bff931bdd9, type: 2}
+      opponentSanity: 12
+      tutorial: 0
+      introKnot: limbo_1_intro
+      winKnot: limbo_1_win
+    - opponentName: A wanderer
+      deck: {fileID: 11400000, guid: 9616ad84a2ef0912ba85990251b17f3b, type: 2}
+      reward: {fileID: 11400000, guid: 970558460b629069389634698788edcf, type: 2}
+      opponentSanity: 22
+      tutorial: 0
+      introKnot: limbo_2_intro
+      winKnot: limbo_2_win
+    - opponentName: A lost soul
+      deck: {fileID: 11400000, guid: 3aacdeb51e046a76293ae25bc7dea451, type: 2}
+      reward: {fileID: 11400000, guid: 31fba34a81326940388062ca712df468, type: 2}
+      opponentSanity: 18
+      tutorial: 0
+      introKnot: limbo_3_intro
+      winKnot: limbo_3_win
+  - title: 'Act II: Greed'
+    dayScene: DayGreed
+    circle: 2
+    tarotAfter: 1
+    devil: 0
+    duelMusic: Duel
+    encounters:
+    - opponentName: A hoarder
+      deck: {fileID: 11400000, guid: 571f72e99bfbb15b2a776afceff6eab7, type: 2}
+      reward: {fileID: 11400000, guid: 119ef6617a9d540b1a4c93b94cf50bbf, type: 2}
+      opponentSanity: 16
+      tutorial: 0
+      introKnot: greed_1_intro
+      winKnot: greed_1_win
+    - opponentName: A collector
+      deck: {fileID: 11400000, guid: 6a06a50df3335ae05b4b03ed367c69a0, type: 2}
+      reward: {fileID: 11400000, guid: e964a1ecf3e5a75dd81564c332421b14, type: 2}
+      opponentSanity: 16
+      tutorial: 0
+      introKnot: greed_2_intro
+      winKnot: greed_2_win
+    - opponentName: A greedy soul
+      deck: {fileID: 11400000, guid: 76e827130481173b1b1011747271355e, type: 2}
+      reward: {fileID: 11400000, guid: 5a75b4900e11c9838acf32b691f5d29d, type: 2}
+      opponentSanity: 26
+      tutorial: 0
+      introKnot: greed_3_intro
+      winKnot: greed_3_win
+  - title: 'Finale: The Devil'
+    dayScene: DayDevil
+    circle: 0
+    tarotAfter: 0
+    devil: 1
+    duelMusic: DuelDevil
+    encounters:
+    - opponentName: The Devil
+      deck: {fileID: 11400000, guid: 22936c4509c325dfba98507a88de474a, type: 2}
+      reward: {fileID: 0}
+      opponentSanity: 30
+      tutorial: 0
+      introKnot: devil_1_intro
+      winKnot: devil_1_win

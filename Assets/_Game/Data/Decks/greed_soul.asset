@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd8a71c748056fa0b715a187789469a, type: 3}
+  m_Name: greed_soul
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DeckAsset
+  displayName: A Soul of Greed
+  entries:
+  - card: {fileID: 11400000, guid: 06787773493777adf8e6bf53d7f858c6, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 3f0c97609a61b559085043bff931bdd9, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 7c361a2e2ad9db656916c50dd1c73e04, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: ad98c54b225f9e7f69ed537fb3d5b571, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 31fba34a81326940388062ca712df468, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 2e991275d00bd07148587c08e355ccdd, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 5a75b4900e11c9838acf32b691f5d29d, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 172245fd51d36e871bb2cb1027bec056, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 7f5170852cd4e0f72b522df696758b54, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 993a47d354f1e0660857f1d3273ffaed, type: 2}
+    count: 2

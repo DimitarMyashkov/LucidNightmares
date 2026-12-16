@@ -14,6 +14,7 @@ namespace LucidNightmares.Tests
     {
         private static IEnumerator Load()
         {
+            GameSession.Close();
             SceneManager.LoadScene("Duel");
             yield return null;
             yield return null;
@@ -77,7 +78,7 @@ namespace LucidNightmares.Tests
             yield return Screenshots.Save("duel_result", document);
         }
 
-        private static void Click(DuelScreen screen, DuelAction action)
+        internal static void Click(DuelScreen screen, DuelAction action)
         {
             var legal = screen.Duel.LegalActions();
             switch (action.Type)

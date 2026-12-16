@@ -126,10 +126,12 @@ namespace LucidNightmares.Duel
             id == 0 ? null : Players.SelectMany(p => p.CreaturesOnBoard).FirstOrDefault(c => c.Id == id);
 
         public int AttackOf(Creature creature) =>
-            Math.Max(0, creature.Card.Attack + creature.AttackBonus + creature.TempAttack + AuraFor(creature, false));
+            Math.Max(0, creature.Card.Attack + creature.AttackBonus + creature.TempAttack + AuraFor(creature, false) +
+                        Players[creature.Owner].Rules.CreatureAttackBonus);
 
         public int GuardOf(Creature creature) =>
-            Math.Max(0, creature.Card.Guard + creature.GuardBonus + creature.TempGuard + AuraFor(creature, true));
+            Math.Max(0, creature.Card.Guard + creature.GuardBonus + creature.TempGuard + AuraFor(creature, true) +
+                        Players[creature.Owner].Rules.CreatureGuardBonus);
 
         private int AuraFor(Creature creature, bool guard)
         {

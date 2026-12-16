@@ -13,7 +13,7 @@ namespace LucidNightmares.Game
         public DialogueBox dialogue;
         public float reach = 1.1f;
 
-        public Inventory Inventory { get; } = new Inventory();
+        public Inventory Inventory { get; private set; }
 
         private PlayerController _controller;
         private Rigidbody2D _body;
@@ -24,6 +24,7 @@ namespace LucidNightmares.Game
             _controller = GetComponent<PlayerController>();
             _body = GetComponent<Rigidbody2D>();
             _interact = _controller.actions.FindAction("Player/Interact", true);
+            Inventory = new Inventory(GameSession.Active ? GameSession.Progress.Data.items : null);
         }
 
         private void OnEnable() => _interact.Enable();
@@ -32,7 +33,13 @@ namespace LucidNightmares.Game
 
         private void Update()
         {
-            _controller.IsTalking = dialogue.IsOpen;
+            _controller.IsTalking = dialogue.IsOpen || Modal.IsOpen;
+            if (Modal.IsOpen)
+            {
+                dialogue.ShowPrompt(null);
+                return;
+            }
+
             var nearby = dialogue.IsOpen ? null : Nearest();
             dialogue.ShowPrompt(nearby == null ? null : $"E   {nearby.prompt}");
 

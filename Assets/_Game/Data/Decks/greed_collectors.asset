@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd8a71c748056fa0b715a187789469a, type: 3}
+  m_Name: greed_collectors
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DeckAsset
+  displayName: The Collectors
+  entries:
+  - card: {fileID: 11400000, guid: c2213e75d6e4cc08f8eda98f941323e1, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 1a2277b9220e1afac89e0f1570a3d8c8, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 00e81c831968fa7028f4daeb80750e3d, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 7c361a2e2ad9db656916c50dd1c73e04, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 796674d5ad45238efb33d26d18594fe3, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 2e991275d00bd07148587c08e355ccdd, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: ebc72eea4bf983f2c93a7b4a81d77dd6, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 172245fd51d36e871bb2cb1027bec056, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: e964a1ecf3e5a75dd81564c332421b14, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 119ef6617a9d540b1a4c93b94cf50bbf, type: 2}
+    count: 2

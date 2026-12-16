@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd8a71c748056fa0b715a187789469a, type: 3}
+  m_Name: tutorial_rival
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DeckAsset
+  displayName: The Rival's Deck
+  entries:
+  - card: {fileID: 11400000, guid: 3f7c3e4c178e7d2fcae40bf645aa4522, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: c2213e75d6e4cc08f8eda98f941323e1, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 3ec2d4b0056caf061ac491c9ce75b0e8, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 9628fa8ea803efb1a9951661f3165473, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: e11f9380d8d905aee83dd972ec91cb2e, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 038430a5f793ed01bb0f2b6db9843cda, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 06787773493777adf8e6bf53d7f858c6, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 28d8a97f79d8aa6efac7aea599f1038f, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: 34fba9920fced1e9cacddfa090a904bb, type: 2}
+    count: 2
+  - card: {fileID: 11400000, guid: ebc72eea4bf983f2c93a7b4a81d77dd6, type: 2}
+    count: 2

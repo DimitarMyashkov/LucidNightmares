@@ -100,6 +100,43 @@ namespace LucidNightmares.EditorTools
                 ("cold_sweat", 2), ("toss_and_turn", 1), ("restless_dream", 1), ("sleep_paralysis", 1),
                 ("sleep_talking", 1), ("falling_sensation", 1));
 
+            Deck("tutorial_rival", "The Rival's Deck",
+                ("candle_wisp", 2), ("pillow_mite", 2), ("gnawing_doubt", 2), ("hollow_usher", 2), ("lost_umpire", 2),
+                ("weeping_lantern", 2), ("paper_shade", 2), ("warm_milk", 2), ("night_reading", 2),
+                ("second_wind", 2));
+            Deck("limbo_wanderers", "Wanderers of Limbo",
+                ("candle_wisp", 2), ("lost_umpire", 2), ("drowsy_bailiff", 2), ("weeping_lantern", 2),
+                ("night_mare", 2), ("threadbare_jester", 2), ("night_light", 2), ("sleep_paralysis", 2),
+                ("cold_sweat", 2), ("night_reading", 2));
+            Deck("limbo_soul", "A Soul of Limbo",
+                ("hollow_usher", 2), ("paper_shade", 2), ("grudge_hound", 2), ("night_mare", 2), ("toll_keeper", 2),
+                ("mirror_duelist", 2), ("sudden_fall", 2), ("second_wind", 2), ("falling_sensation", 2),
+                ("night_light", 2));
+            Deck("greed_hoarders", "The Hoarders",
+                ("gnawing_doubt", 2), ("card_cutter", 2), ("clockwork_insomniac", 2), ("paper_shade", 2),
+                ("sore_loser", 2), ("toll_keeper", 2), ("night_reading", 2), ("cold_sweat", 2),
+                ("alarm_clock", 2), ("toss_and_turn", 2));
+            Deck("greed_collectors", "The Collectors",
+                ("pillow_mite", 2), ("threadbare_jester", 2), ("card_cutter", 2), ("night_mare", 2),
+                ("mirror_duelist", 2), ("runner_up", 2), ("second_wind", 2), ("sudden_fall", 2),
+                ("sleep_talking", 2), ("falling_sensation", 2));
+            Deck("greed_soul", "A Soul of Greed",
+                ("paper_shade", 2), ("grudge_hound", 2), ("night_mare", 2), ("sore_loser", 2), ("toll_keeper", 2),
+                ("runner_up", 2), ("sleep_ferryman", 2), ("sudden_fall", 2), ("cold_sweat", 2), ("restless_dream", 2));
+            // The Devil answers the way you play.
+            Deck("devil_vs_creatures", "The Devil: No Army Stands",
+                ("card_cutter", 2), ("night_mare", 2), ("sore_loser", 2), ("toll_keeper", 2), ("runner_up", 2),
+                ("sleep_ferryman", 2), ("sudden_fall", 2), ("falling_sensation", 2), ("alarm_clock", 2),
+                ("sleep_paralysis", 2));
+            Deck("devil_vs_spells", "The Devil: Not a Word",
+                ("paper_shade", 2), ("threadbare_jester", 2), ("night_mare", 2), ("toll_keeper", 2),
+                ("mirror_duelist", 2), ("runner_up", 2), ("sleep_talking", 2), ("night_light", 2),
+                ("cold_sweat", 2), ("night_reading", 2));
+            Deck("devil_vs_traps", "The Devil: Nothing to Catch",
+                ("clockwork_insomniac", 2), ("card_cutter", 2), ("night_mare", 2), ("toll_keeper", 2),
+                ("runner_up", 2), ("cold_sweat", 2), ("restless_dream", 2), ("sudden_fall", 2),
+                ("toss_and_turn", 2), ("sore_loser", 2));
+
             AssetDatabase.SaveAssets();
         }
 

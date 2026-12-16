@@ -1,0 +1,153 @@
+// The whole story of the game goes here. EVERY LINE BELOW IS A PLACEHOLDER for you to replace.
+// See Docs/WritingDialogue.md. Keep the knot names (the === lines): scenes and duels look for them.
+
+VAR first_choice = ""
+
+// ------------------------------------------------------------------ Prologue
+
+=== prologue_morning ===
+(Placeholder) Prologue: arriving at the tournament.
+-> END
+
+=== prologue_talk ===
+# speaker: (Placeholder) Someone
+# portrait: test
+(Placeholder) A talk before the final. Pick an answer.
++ [(Placeholder) Answer A]
+    ~ first_choice = "A"
++ [(Placeholder) Answer B]
+    ~ first_choice = "B"
+- (Placeholder) The game remembers that answer.
+-> END
+
+=== prologue_object ===
+(Placeholder) Something to look at in the tournament hall.
+-> END
+
+=== prologue_sleep ===
+(Placeholder) Sitting down for the final.
+-> END
+
+=== prologue_1_intro ===
+(Placeholder) The final begins.
+-> END
+
+=== prologue_1_win ===
+# image: placeholder
+(Placeholder) Cutscene: after the final, the deal with the devil.
+(Placeholder) The first night of bad dreams.
+-> END
+
+// ------------------------------------------------------------------ Act I: Limbo
+
+=== limbo_morning ===
+(Placeholder) Limbo: the first morning.
+-> END
+
+=== limbo_talk ===
+# speaker: (Placeholder) Someone
+# portrait: test
+{ first_choice == "A": (Placeholder) Last time you chose answer A. }
+{ first_choice == "B": (Placeholder) Last time you chose answer B. }
+(Placeholder) Limbo: a talk during the day.
+-> END
+
+=== limbo_object ===
+(Placeholder) Limbo: something to look at.
+-> END
+
+=== limbo_sleep ===
+(Placeholder) Going to bed.
+-> END
+
+=== limbo_1_intro ===
+(Placeholder) The first dream of Limbo.
+-> END
+=== limbo_1_win ===
+(Placeholder) The first fiend is gone.
+-> END
+=== limbo_2_intro ===
+(Placeholder) Deeper into the dream.
+-> END
+=== limbo_2_win ===
+(Placeholder) The wanderer fades.
+-> END
+=== limbo_3_intro ===
+(Placeholder) A lost soul appears.
+-> END
+=== limbo_3_win ===
+(Placeholder) The soul is free and leaves you a card.
+-> END
+
+// ------------------------------------------------------------------ Act II: Greed
+
+=== greed_morning ===
+(Placeholder) Greed: morning.
+-> END
+
+=== greed_talk ===
+# speaker: (Placeholder) Someone
+# portrait: test
+(Placeholder) Greed: a talk during the day.
+-> END
+
+=== greed_object ===
+(Placeholder) Greed: something to look at.
+-> END
+
+=== greed_sleep ===
+(Placeholder) Going to bed.
+-> END
+
+=== greed_1_intro ===
+(Placeholder) The first dream of Greed.
+-> END
+=== greed_1_win ===
+(Placeholder) The hoarder lets go.
+-> END
+=== greed_2_intro ===
+(Placeholder) Deeper into the dream.
+-> END
+=== greed_2_win ===
+(Placeholder) The collector is beaten.
+-> END
+=== greed_3_intro ===
+(Placeholder) Another soul appears.
+-> END
+=== greed_3_win ===
+(Placeholder) The soul is free.
+-> END
+
+// ------------------------------------------------------------------ Finale
+
+=== devil_morning ===
+(Placeholder) The last day.
+-> END
+
+=== devil_talk ===
+# speaker: (Placeholder) Someone
+# portrait: test
+(Placeholder) The last talk before the end.
+-> END
+
+=== devil_object ===
+(Placeholder) Something to look at.
+-> END
+
+=== devil_sleep ===
+(Placeholder) The last night.
+-> END
+
+=== devil_1_intro ===
+# speaker: (Placeholder) The Devil
+(Placeholder) The Devil has studied how you play.
+-> END
+
+=== devil_1_win ===
+# speaker: (Placeholder) The Devil
+(Placeholder) The Devil is beaten.
+-> END
+
+=== ending ===
+(Placeholder) The ending.
+-> END

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &8344992
+--- !u!1 &69032721
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,375 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8344995}
-  - component: {fileID: 8344994}
-  - component: {fileID: 8344993}
+  - component: {fileID: 69032724}
+  - component: {fileID: 69032723}
+  - component: {fileID: 69032722}
+  m_Layer: 0
+  m_Name: Duel Screen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &69032722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 69032721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d49237c0bd2cfb24b1f81e84880180b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DuelScreen
+  playerDeck: {fileID: 11400000, guid: 64e6042470a823bed97f896d2621f0a7, type: 2}
+  enemyDeck: {fileID: 11400000, guid: e50981c5e847d3f0c8f3373ef3ca5151, type: 2}
+  styles: {fileID: 7433441132597879392, guid: 442d66c5b7b2fbdccb5848194cbcbff9, type: 3}
+  cardBack: {fileID: 21300000, guid: 2af30fab3c8bf5a1f9b64ddd7f901a26, type: 3}
+  seed: 0
+  enemyDelay: 0.9
+  extraArt:
+  - {fileID: 11400000, guid: 38f1a3bbac0371869a3988d1542a2bd4, type: 2}
+  - {fileID: 11400000, guid: 3f7c3e4c178e7d2fcae40bf645aa4522, type: 2}
+  - {fileID: 11400000, guid: 00e81c831968fa7028f4daeb80750e3d, type: 2}
+  - {fileID: 11400000, guid: 000aae4a66bd0444bbb8d468b6afe53a, type: 2}
+  - {fileID: 11400000, guid: 7f5170852cd4e0f72b522df696758b54, type: 2}
+  - {fileID: 11400000, guid: acfd863e7cc4c73a5b3401171306b697, type: 2}
+  - {fileID: 11400000, guid: 119ef6617a9d540b1a4c93b94cf50bbf, type: 2}
+  - {fileID: 11400000, guid: 3ec2d4b0056caf061ac491c9ce75b0e8, type: 2}
+  - {fileID: 11400000, guid: 3f0c97609a61b559085043bff931bdd9, type: 2}
+  - {fileID: 11400000, guid: 9628fa8ea803efb1a9951661f3165473, type: 2}
+  - {fileID: 11400000, guid: e11f9380d8d905aee83dd972ec91cb2e, type: 2}
+  - {fileID: 11400000, guid: 796674d5ad45238efb33d26d18594fe3, type: 2}
+  - {fileID: 11400000, guid: 4cd65b71ef0d941bba4d98f8fd49c125, type: 2}
+  - {fileID: 11400000, guid: 7c361a2e2ad9db656916c50dd1c73e04, type: 2}
+  - {fileID: 11400000, guid: 34fba9920fced1e9cacddfa090a904bb, type: 2}
+  - {fileID: 11400000, guid: 06787773493777adf8e6bf53d7f858c6, type: 2}
+  - {fileID: 11400000, guid: c2213e75d6e4cc08f8eda98f941323e1, type: 2}
+  - {fileID: 11400000, guid: 993a47d354f1e0660857f1d3273ffaed, type: 2}
+  - {fileID: 11400000, guid: 2e991275d00bd07148587c08e355ccdd, type: 2}
+  - {fileID: 11400000, guid: ebc72eea4bf983f2c93a7b4a81d77dd6, type: 2}
+  - {fileID: 11400000, guid: 5a75b4900e11c9838acf32b691f5d29d, type: 2}
+  - {fileID: 11400000, guid: f4f53496a35e4e49e83a92ab58a9b938, type: 2}
+  - {fileID: 11400000, guid: e964a1ecf3e5a75dd81564c332421b14, type: 2}
+  - {fileID: 11400000, guid: ad98c54b225f9e7f69ed537fb3d5b571, type: 2}
+  - {fileID: 11400000, guid: 172245fd51d36e871bb2cb1027bec056, type: 2}
+  - {fileID: 11400000, guid: 1a2277b9220e1afac89e0f1570a3d8c8, type: 2}
+  - {fileID: 11400000, guid: 31fba34a81326940388062ca712df468, type: 2}
+  - {fileID: 11400000, guid: 970558460b629069389634698788edcf, type: 2}
+  - {fileID: 11400000, guid: 28d8a97f79d8aa6efac7aea599f1038f, type: 2}
+  - {fileID: 11400000, guid: 038430a5f793ed01bb0f2b6db9843cda, type: 2}
+--- !u!114 &69032723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 69032721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 0bbc92b2562890203bf49710a95cc731, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &69032724
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 69032721}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &416956228
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 416956230}
+  - component: {fileID: 416956229}
+  m_Layer: 0
+  m_Name: Night Director
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &416956229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416956228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acd2406414cccada290969a21a8fc0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.NightDirector
+  screen: {fileID: 69032722}
+  dialogue: {fileID: 1044964984}
+  reward: {fileID: 610751633}
+  styles: {fileID: 7433441132597879392, guid: 66eda5f19a4e964aaabc45550c4240b0, type: 3}
+--- !u!4 &416956230
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416956228}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &610751632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610751634}
+  - component: {fileID: 610751633}
+  m_Layer: 0
+  m_Name: Reward
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &610751633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610751632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 0bbc92b2562890203bf49710a95cc731, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 15
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &610751634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610751632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &634433884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 634433887}
+  - component: {fileID: 634433886}
+  - component: {fileID: 634433885}
+  m_Layer: 0
+  m_Name: Pause Menu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &634433885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 634433884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4eb4c969c3f63f6b992dd7867a800435, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.PauseMenu
+  styles: {fileID: 7433441132597879392, guid: 66eda5f19a4e964aaabc45550c4240b0, type: 3}
+--- !u!114 &634433886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 634433884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 0bbc92b2562890203bf49710a95cc731, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 30
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &634433887
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 634433884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1044964982
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1044964986}
+  - component: {fileID: 1044964985}
+  - component: {fileID: 1044964984}
+  - component: {fileID: 1044964983}
+  m_Layer: 0
+  m_Name: Dialogue Box
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1044964983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03f6a3b491bca5beca0d23a221c3f12b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DialogueInput
+--- !u!114 &1044964984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6a53ea159b976f11a738990e12f67fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DialogueBox
+  story: {fileID: 4900000, guid: 1c5524a8a3df640de9bc212488cbaa54, type: 3}
+  styles: {fileID: 7433441132597879392, guid: 47f172e208de71336838624c1bf70aa7, type: 3}
+  portraits:
+  - id: test
+    sprite: {fileID: 21300000, guid: 2ac75cce9293dd34d871557c30043707, type: 3}
+  images:
+  - id: placeholder
+    sprite: {fileID: 21300000, guid: fd1c960df3d2ec083bccb7f05d8f4089, type: 3}
+--- !u!114 &1044964985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 0bbc92b2562890203bf49710a95cc731, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 20
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1044964986
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964982}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2099214002
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2099214005}
+  - component: {fileID: 2099214004}
+  - component: {fileID: 2099214003}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -137,21 +503,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &8344993
+--- !u!81 &2099214003
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8344992}
+  m_GameObject: {fileID: 2099214002}
   m_Enabled: 1
---- !u!20 &8344994
+--- !u!20 &2099214004
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8344992}
+  m_GameObject: {fileID: 2099214002}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -196,90 +562,16 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &8344995
+--- !u!4 &2099214005
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8344992}
+  m_GameObject: {fileID: 2099214002}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1059686227
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1059686230}
-  - component: {fileID: 1059686229}
-  - component: {fileID: 1059686228}
-  m_Layer: 0
-  m_Name: Duel Screen
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1059686228
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1059686227}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d49237c0bd2cfb24b1f81e84880180b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.DuelScreen
-  playerDeck: {fileID: 11400000, guid: 64e6042470a823bed97f896d2621f0a7, type: 2}
-  enemyDeck: {fileID: 11400000, guid: e50981c5e847d3f0c8f3373ef3ca5151, type: 2}
-  styles: {fileID: 7433441132597879392, guid: 442d66c5b7b2fbdccb5848194cbcbff9, type: 3}
-  cardBack: {fileID: 21300000, guid: 2af30fab3c8bf5a1f9b64ddd7f901a26, type: 3}
-  seed: 0
-  enemyDelay: 0.9
---- !u!114 &1059686229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1059686227}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 0bbc92b2562890203bf49710a95cc731, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &1059686230
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1059686227}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -289,5 +581,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 8344995}
-  - {fileID: 1059686230}
+  - {fileID: 2099214005}
+  - {fileID: 69032724}
+  - {fileID: 610751634}
+  - {fileID: 416956230}
+  - {fileID: 1044964986}
+  - {fileID: 634433887}

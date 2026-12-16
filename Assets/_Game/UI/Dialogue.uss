@@ -20,3 +20,4 @@ Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
 }
 .choice:hover { background-color: rgb(92, 68, 140); }
 .more { font-size: 18px; color: rgb(150, 140, 180); margin-top: auto; align-self: flex-end; }
+.cutscene { position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }

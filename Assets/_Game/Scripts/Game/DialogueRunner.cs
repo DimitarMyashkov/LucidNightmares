@@ -7,7 +7,8 @@ namespace LucidNightmares.Game
     /// <summary>
     /// Steps through an Ink story one line at a time. The same story is kept between conversations,
     /// so variables set in one are remembered in the next.
-    /// Tags: "# speaker: Name" and "# portrait: id" apply until changed or the conversation ends.
+    /// Tags: "# speaker: Name", "# portrait: id" and "# image: id" (a full-screen picture, "none" to
+    /// remove it) apply until changed or the conversation ends.
     /// </summary>
     public class DialogueRunner
     {
@@ -17,6 +18,7 @@ namespace LucidNightmares.Game
         public string Text { get; private set; } = "";
         public string Speaker { get; private set; } = "";
         public string Portrait { get; private set; } = "";
+        public string Image { get; private set; } = "";
         public readonly List<string> Choices = new List<string>();
 
         public DialogueRunner(string compiledJson) => _story = new Story(compiledJson);
@@ -30,7 +32,7 @@ namespace LucidNightmares.Game
                 return false;
             }
 
-            Speaker = Portrait = Text = "";
+            Speaker = Portrait = Image = Text = "";
             Choices.Clear();
             _story.ChoosePathString(knot);
             IsOpen = true;
@@ -66,6 +68,22 @@ namespace LucidNightmares.Game
             Advance();
         }
 
+        /// <summary>The story's variables and visit counts, for the save file.</summary>
+        public string SaveState() => _story.state.ToJson();
+
+        public void LoadState(string json)
+        {
+            try
+            {
+                _story.state.LoadJson(json);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"The saved story no longer matches the Ink file: {e.Message}");
+                _story.ResetState();
+            }
+        }
+
         private void ReadChoices()
         {
             Choices.Clear();
@@ -82,6 +100,7 @@ namespace LucidNightmares.Game
                 var value = tag.Substring(split + 1).Trim();
                 if (key == "speaker") Speaker = value;
                 else if (key == "portrait") Portrait = value;
+                else if (key == "image") Image = value == "none" ? "" : value;
             }
         }
     }

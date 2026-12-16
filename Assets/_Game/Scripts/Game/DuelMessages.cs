@@ -5,23 +5,23 @@ namespace LucidNightmares.Game
     /// <summary>Turns duel events into lines for the on-screen log. Hidden cards stay hidden.</summary>
     public static class DuelMessages
     {
-        public static string Describe(DuelEvent e, Duel.Duel duel, int viewer)
+        public static string Describe(DuelEvent e, Duel.Duel duel, int viewer, string opponent = "The fiend")
         {
             var mine = e.Player == viewer;
-            var who = mine ? "You" : "The fiend";
+            var who = mine ? "You" : opponent;
             var s = mine ? "" : "s";
             var card = e.Card?.Card.Name;
 
             switch (e.Type)
             {
-                case DuelEventType.TurnStarted: return mine ? "— Your turn —" : "— The fiend's turn —";
-                case DuelEventType.CardDrawn: return mine ? $"You draw {card}." : "The fiend draws.";
+                case DuelEventType.TurnStarted: return mine ? "— Your turn —" : $"— {opponent}'s turn —";
+                case DuelEventType.CardDrawn: return mine ? $"You draw {card}." : $"{opponent} draws.";
                 case DuelEventType.CreatureSummoned: return $"{who} summon{s} {card}.";
                 case DuelEventType.CreatureSacrificed: return $"{who} sacrifice{s} {card}.";
                 case DuelEventType.SpellCast: return $"{who} cast{s} {card}.";
                 case DuelEventType.CardSet:
                     if (mine) return $"You place {card}.";
-                    return e.Card.Card.Type == CardType.Trap ? "The fiend sets a trap." : $"The fiend places {card}.";
+                    return e.Card.Card.Type == CardType.Trap ? $"{opponent} sets a trap." : $"{opponent} places {card}.";
                 case DuelEventType.TrapFired: return $"Trap! {card}.";
                 case DuelEventType.StanceChanged: return $"{card} changes to {(Stance)e.Amount}.";
                 case DuelEventType.AttackDeclared:

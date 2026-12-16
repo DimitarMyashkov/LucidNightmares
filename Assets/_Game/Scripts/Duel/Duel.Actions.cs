@@ -64,7 +64,7 @@ namespace LucidNightmares.Duel
         {
             if (Active.HasSummoned) return;
 
-            var needed = Rules.SacrificesFor(card.Card.Level);
+            var needed = Math.Max(0, Rules.SacrificesFor(card.Card.Level) - Active.Rules.SacrificeDiscount);
             // With a full board, a small creature may still take the place of one that is given up.
             if (needed == 0 && !Active.HasFreeCreatureZone) needed = 1;
 

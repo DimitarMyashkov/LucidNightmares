@@ -1,0 +1,8 @@
+Lucid Nightmares
+
+Game design: the team
+Music: (composer's name)
+Art: (artist's name)
+Code: written with Claude, an AI assistant. AI_USAGE.md lists every use.
+
+Made with Unity and Ink (by inkle).

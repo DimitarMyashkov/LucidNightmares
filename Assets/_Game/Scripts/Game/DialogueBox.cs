@@ -10,7 +10,7 @@ namespace LucidNightmares.Game
     public class DialogueBox : MonoBehaviour
     {
         [Serializable]
-        public class PortraitEntry
+        public class Picture
         {
             public string id;
             public Sprite sprite;
@@ -19,12 +19,17 @@ namespace LucidNightmares.Game
         [Tooltip("The compiled .json file that Unity creates next to your .ink file.")]
         public TextAsset story;
         public StyleSheet styles;
-        public List<PortraitEntry> portraits = new List<PortraitEntry>();
+        public List<Picture> portraits = new List<Picture>();
+        [Tooltip("Full-screen pictures for cutscenes, shown with the \"# image: id\" tag.")]
+        public List<Picture> images = new List<Picture>();
 
         public DialogueRunner Runner { get; private set; }
         public bool IsOpen => Runner != null && Runner.IsOpen;
 
+        private Action _whenClosed;
+        private bool _wasOpen;
         private Label _prompt;
+        private VisualElement _image;
         private VisualElement _box;
         private VisualElement _portrait;
         private VisualElement _choices;
@@ -34,21 +39,25 @@ namespace LucidNightmares.Game
 
         private void OnEnable()
         {
-            if (Runner == null) Runner = new DialogueRunner(story.text);
+            if (Runner == null)
+            {
+                Runner = new DialogueRunner(story.text);
+                if (GameSession.Active && !string.IsNullOrEmpty(GameSession.Progress.Data.inkState))
+                    Runner.LoadState(GameSession.Progress.Data.inkState);
+            }
 
-            var root = GetComponent<UIDocument>().rootVisualElement;
-            root.Clear();
-            root.styleSheets.Add(styles);
-
-            _prompt = Add(root, new Label(), "prompt");
-            _box = Add(root, new VisualElement(), "dialogue");
-            _portrait = Add(_box, new VisualElement(), "portrait");
-            var body = Add(_box, new VisualElement(), "body");
-            _speaker = Add(body, new Label(), "speaker");
-            _text = Add(body, new Label(), "line");
-            _choices = Add(body, new VisualElement(), "choices");
-            _more = Add(body, new Label("E or click to continue"), "more");
+            var root = UiKit.Root(GetComponent<UIDocument>(), styles);
+            _image = UiKit.Box(root, "cutscene");
+            _prompt = UiKit.Text(root, "", "prompt");
+            _box = UiKit.Box(root, "dialogue");
+            _portrait = UiKit.Box(_box, "portrait");
+            var body = UiKit.Box(_box, "body");
+            _speaker = UiKit.Text(body, "", "speaker");
+            _text = UiKit.Text(body, "", "line");
+            _choices = UiKit.Box(body, "choices");
+            _more = UiKit.Text(body, "E or click to continue", "more");
             _box.RegisterCallback<ClickEvent>(_ => Advance());
+            _image.RegisterCallback<ClickEvent>(_ => Advance());
 
             ShowPrompt(null);
             Refresh();
@@ -59,6 +68,16 @@ namespace LucidNightmares.Game
             var started = Runner.Start(knot);
             Refresh();
             return started;
+        }
+
+        /// <summary>Plays a knot and then runs the next step. A missing or empty knot goes straight on.</summary>
+        public void Play(string knot, Action whenClosed)
+        {
+            _whenClosed = whenClosed;
+            if (!string.IsNullOrEmpty(knot) && StartDialogue(knot)) return;
+
+            _whenClosed = null;
+            whenClosed?.Invoke();
         }
 
         public void Advance()
@@ -82,7 +101,16 @@ namespace LucidNightmares.Game
         private void Refresh()
         {
             Show(_box, IsOpen);
-            if (!IsOpen) return;
+            var image = IsOpen ? images.Find(p => p.id == Runner.Image) : null;
+            Show(_image, image != null);
+            if (image != null) _image.style.backgroundImage = new StyleBackground(image.sprite);
+
+            if (!IsOpen)
+            {
+                Closed();
+                return;
+            }
+            _wasOpen = true;
 
             _speaker.text = Runner.Speaker;
             _text.text = Runner.Text;
@@ -95,17 +123,24 @@ namespace LucidNightmares.Game
             for (var i = 0; i < Runner.Choices.Count; i++)
             {
                 var index = i;
-                var button = new Button(() => Choose(index)) { text = $"{i + 1}.  {Runner.Choices[i]}" };
-                Add(_choices, button, "choice");
+                UiKit.Button(_choices, $"{i + 1}.  {Runner.Choices[i]}", () => Choose(index), "choice");
             }
             Show(_more, Runner.Choices.Count == 0);
         }
 
-        private static T Add<T>(VisualElement parent, T element, string className) where T : VisualElement
+        private void Closed()
         {
-            element.AddToClassList(className);
-            parent.Add(element);
-            return element;
+            if (!_wasOpen) return;
+            _wasOpen = false;
+
+            if (GameSession.Active)
+            {
+                GameSession.Progress.Data.inkState = Runner.SaveState();
+                GameSession.Save();
+            }
+            var next = _whenClosed;
+            _whenClosed = null;
+            next?.Invoke();
         }
 
         private static void Show(VisualElement element, bool visible) =>

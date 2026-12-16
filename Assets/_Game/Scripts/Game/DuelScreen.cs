@@ -25,44 +25,71 @@ namespace LucidNightmares.Game
         [Tooltip("0 gives a new shuffle every time.")] public int seed;
         [Tooltip("Pause between the fiend's moves, in seconds.")] public float enemyDelay = 0.9f;
 
+        [Tooltip("Card pictures for every card that can appear in a duel.")]
+        public List<CardAsset> extraArt = new List<CardAsset>();
+
         /// <summary>Raised once when a duel ends; true when the player won.</summary>
         public event Action<bool> Finished;
 
         public Duel.Duel Duel { get; private set; }
         public DuelSelection Selection { get; private set; }
         public int SelectedCard { get; private set; }
+        /// <summary>The cards the player has played in this duel.</summary>
+        public Playstyle ThisDuel { get; private set; } = new Playstyle();
+        public DuelConfig Config { get; private set; }
 
         private readonly SimpleAi _ai = new SimpleAi();
         private readonly Dictionary<string, Sprite> _art = new Dictionary<string, Sprite>();
         private readonly List<string> _messages = new List<string>();
         private readonly HashSet<int> _fresh = new HashSet<int>();
         private readonly int[] _sanityChange = new int[2];
+        private readonly HashSet<int> _attackers = new HashSet<int>();
+        private string _banner;
         private Coroutine _enemyTurn;
         private VisualElement _root;
         private VisualElement _detail;
 
-        private bool PlayersMove => !Duel.IsOver && Duel.ActivePlayer == Human;
+        private bool PlayersMove => Duel != null && !Duel.IsOver && Duel.ActivePlayer == Human;
 
         private void OnEnable()
         {
-            _root = GetComponent<UIDocument>().rootVisualElement;
-            _root.styleSheets.Add(styles);
+            _root = UiKit.Root(GetComponent<UIDocument>(), styles);
             playerDeck.CollectArt(_art);
             enemyDeck.CollectArt(_art);
+            foreach (var card in extraArt) _art[card.id] = card.art;
+            // In a campaign the NightDirector decides what is played.
+            if (!GameSession.Active) StartDuel();
+        }
+
+        private void OnDisable() => _enemyTurn = null;
+
+        public void Begin(DuelConfig config)
+        {
+            Config = config;
             StartDuel();
         }
 
         public void StartDuel()
         {
+            var config = Config ?? new DuelConfig
+            {
+                PlayerDeck = playerDeck.ToDefinitions(),
+                EnemyDeck = enemyDeck.ToDefinitions()
+            };
+            Config = config;
             if (_enemyTurn != null) StopCoroutine(_enemyTurn);
             _enemyTurn = null;
             _messages.Clear();
+            _attackers.Clear();
+            _banner = null;
+            _reported = false;
+            ThisDuel = new Playstyle();
             ClearSelection();
 
             var usedSeed = seed != 0 ? seed : Environment.TickCount;
             Duel = new Duel.Duel(new DuelRules(),
-                new DuelistSetup(playerDeck.ToDefinitions()),
-                new DuelistSetup(enemyDeck.ToDefinitions()), usedSeed);
+                new DuelistSetup(config.PlayerDeck, config.PlayerRules),
+                new DuelistSetup(config.EnemyDeck, config.EnemyRules), usedSeed);
             Duel.EventRaised += OnDuelEvent;
             Duel.Start();
             Refresh();
@@ -70,10 +97,35 @@ namespace LucidNightmares.Game
 
         private void OnDuelEvent(DuelEvent e)
         {
-            var line = DuelMessages.Describe(e, Duel, Human);
+            var line = DuelMessages.Describe(e, Duel, Human, Config.OpponentName);
             if (line != null) _messages.Add(line);
+            ThisDuel.Observe(e, Human);
+
+            var sound = SoundFor(e);
+            if (sound.HasValue) AudioManager.Play(sound.Value);
+            if (e.Type == DuelEventType.CardDrawn && e.Player == Human) _fresh.Add(e.Card.Id);
+            if (e.Type == DuelEventType.AttackDeclared) _attackers.Add(e.Card.Id);
+            if (e.Type == DuelEventType.TrapFired || e.Type == DuelEventType.SpellCast ||
+                e.Type == DuelEventType.AttackDeclared || e.Type == DuelEventType.CreatureSummoned)
+                _banner = e.Type == DuelEventType.TrapFired || _banner == null ? line : _banner;
             if (e.Type == DuelEventType.CreatureSummoned) _fresh.Add(e.Card.Id);
             if (e.Type == DuelEventType.SanityChanged) _sanityChange[e.Player] += e.Amount;
+        }
+
+        private Sfx? SoundFor(DuelEvent e)
+        {
+            switch (e.Type)
+            {
+                case DuelEventType.CardDrawn: return e.Player == Human ? Sfx.Draw : (Sfx?)null;
+                case DuelEventType.CreatureSummoned: return Sfx.Summon;
+                case DuelEventType.SpellCast: return Sfx.Spell;
+                case DuelEventType.TrapFired: return Sfx.Trap;
+                case DuelEventType.AttackDeclared: return Sfx.Attack;
+                case DuelEventType.CreatureDestroyed: return Sfx.Destroy;
+                case DuelEventType.SanityChanged: return e.Amount < 0 ? Sfx.Damage : Sfx.Heal;
+                case DuelEventType.DuelEnded: return Duel.Result == DuelResult.FirstWins ? Sfx.Win : Sfx.Lose;
+                default: return null;
+            }
         }
 
         // ---------------------------------------------------------------- Input
@@ -165,7 +217,7 @@ namespace LucidNightmares.Game
             var board = Box(screen, "board");
             var side = Box(screen, "side");
 
-            DrawDuelistBar(board, Duel.Players[Fiend], "The Fiend");
+            DrawDuelistBar(board, Duel.Players[Fiend], Config.OpponentName);
             DrawSpellTraps(board, Duel.Players[Fiend]);
             DrawCreatures(board, Duel.Players[Fiend]);
             DrawMiddle(board);
@@ -173,6 +225,11 @@ namespace LucidNightmares.Game
             DrawSpellTraps(board, Duel.Players[Human]);
             DrawHand(board);
             DrawDuelistBar(board, Duel.Players[Human], "You");
+
+            var selectedCard = Duel.Players[Human].Hand.FirstOrDefault(c => c.Id == SelectedCard);
+            if (Config.Tutorial && !Duel.IsOver)
+                Text(side, TutorialHints.For(Duel, Human, selectedCard?.Card, Selection != null), "tutorial");
+            if (!string.IsNullOrEmpty(Config.RuleText)) Text(side, Config.RuleText, "rule-text");
 
             _detail = Box(side, "detail");
             var selectedInHand = Duel.Players[Human].Hand.FirstOrDefault(c => c.Id == SelectedCard);
@@ -182,8 +239,16 @@ namespace LucidNightmares.Game
             DrawActions(side);
             DrawLog(side);
 
+            if (_banner != null && !Duel.IsOver)
+            {
+                var banner = Text(_root, _banner, "banner");
+                banner.pickingMode = PickingMode.Ignore;
+                banner.schedule.Execute(() => banner.AddToClassList("fading")).StartingIn(900);
+            }
             if (Duel.IsOver) DrawResult();
 
+            _banner = null;
+            _attackers.Clear();
             _fresh.Clear();
             _sanityChange[0] = _sanityChange[1] = 0;
 
@@ -207,6 +272,11 @@ namespace LucidNightmares.Game
         {
             var bar = Box(parent, "duelist-bar");
             Text(bar, label, "duelist-name");
+            if (_sanityChange[duelist.Index] < 0)
+            {
+                bar.AddToClassList("flash");
+                bar.schedule.Execute(() => bar.RemoveFromClassList("flash")).StartingIn(250);
+            }
             var sanity = Text(bar, $"Sanity {duelist.Sanity}", "sanity");
             var change = _sanityChange[duelist.Index];
             if (change != 0)
@@ -242,6 +312,12 @@ namespace LucidNightmares.Game
                 if (pickable.Contains(creature.Id)) card.AddToClassList("pickable");
                 if (Selection != null && Selection.Sacrifices.Contains(creature.Id)) card.AddToClassList("sacrifice");
                 if (_fresh.Contains(creature.Id)) PopIn(card);
+                if (_attackers.Contains(creature.Id))
+                {
+                    var lunge = creature.Owner == Human ? "lunge-up" : "lunge-down";
+                    card.schedule.Execute(() => card.AddToClassList(lunge)).StartingIn(20);
+                    card.schedule.Execute(() => card.RemoveFromClassList(lunge)).StartingIn(300);
+                }
 
                 var id = creature.Id;
                 var definition = creature.Card;
@@ -265,6 +341,7 @@ namespace LucidNightmares.Game
                 var slot = Box(row, "slot");
                 if (hidden)
                 {
+                    slot.name = "face-down";
                     slot.style.backgroundImage = new StyleBackground(cardBack);
                     continue;
                 }
@@ -278,7 +355,7 @@ namespace LucidNightmares.Game
         private void DrawMiddle(VisualElement parent)
         {
             var middle = Box(parent, "middle");
-            var whose = Duel.ActivePlayer == Human ? "Your turn" : "The fiend is thinking...";
+            var whose = Duel.ActivePlayer == Human ? "Your turn" : $"{Config.OpponentName} is thinking...";
             Text(middle, $"Turn {Duel.TurnNumber}  ·  {whose}  ·  {Duel.Phase}", "status");
             if (!PlayersMove) return;
 
@@ -305,6 +382,7 @@ namespace LucidNightmares.Game
                 card.AddToClassList("in-hand");
                 if (instance.Id == SelectedCard) card.AddToClassList("selected");
                 if (!playable.Contains(instance.Id)) card.AddToClassList("unplayable");
+                if (_fresh.Contains(instance.Id)) PopIn(card);
 
                 var id = instance.Id;
                 card.RegisterCallback<ClickEvent>(_ => ClickHandCard(id));
@@ -392,8 +470,11 @@ namespace LucidNightmares.Game
             var overlay = Box(_root, "overlay");
             var won = Duel.Result == DuelResult.FirstWins;
             Text(overlay, won ? "You wake up." : "The nightmare keeps you.", "result-title");
-            Text(overlay, won ? "The fiend is beaten." : "Fall asleep again and retry the night.", "result-text");
-            Button(overlay, won ? "Duel again" : "Retry the night", StartDuel);
+            Text(overlay, won ? $"You beat {Config.OpponentName}." : "Fall asleep again and retry the night.",
+                "result-text");
+            var next = Config.Continue;
+            if (next == null) Button(overlay, won ? "Duel again" : "Retry the night", StartDuel);
+            else Button(overlay, won ? "Continue" : "Retry the night", () => next(won));
         }
 
         // ---------------------------------------------------------------- Small helpers
@@ -419,27 +500,12 @@ namespace LucidNightmares.Game
             element.schedule.Execute(() => element.RemoveFromClassList("arriving")).StartingIn(20);
         }
 
-        private static VisualElement Box(VisualElement parent, string className)
-        {
-            var element = new VisualElement();
-            element.AddToClassList(className);
-            parent.Add(element);
-            return element;
-        }
+        private static VisualElement Box(VisualElement parent, string className) => UiKit.Box(parent, className);
 
-        private static Label Text(VisualElement parent, string text, string className)
-        {
-            var label = new Label(text);
-            label.AddToClassList(className);
-            parent.Add(label);
-            return label;
-        }
+        private static Label Text(VisualElement parent, string text, string className) =>
+            UiKit.Text(parent, text, className);
 
-        private static void Button(VisualElement parent, string text, Action clicked)
-        {
-            var button = new Button(clicked) { text = text };
-            button.AddToClassList("button");
-            parent.Add(button);
-        }
+        private static void Button(VisualElement parent, string text, Action clicked) =>
+            UiKit.Button(parent, text, clicked);
     }
 }

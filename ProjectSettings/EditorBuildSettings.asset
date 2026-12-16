@@ -6,8 +6,29 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/MainMenu.unity
+    guid: 339c61856ca1bf74896fe3495b4c5692
+  - enabled: 1
     path: Assets/_Game/Scenes/Duel.unity
     guid: e829eded11ebc1fa3b5ea690380e26b2
+  - enabled: 1
+    path: Assets/_Game/Scenes/DayPrologue.unity
+    guid: cb577476c3168818e987fc9febe17450
+  - enabled: 1
+    path: Assets/_Game/Scenes/DayLimbo.unity
+    guid: eef5a4b2668bb8daaac29a45d32b2d9d
+  - enabled: 1
+    path: Assets/_Game/Scenes/DayGreed.unity
+    guid: 8cd1cec9cab25fba2ac3364833ce3e4c
+  - enabled: 1
+    path: Assets/_Game/Scenes/DayDevil.unity
+    guid: c8563ce4d37b77822b49b3c1ba542b46
+  - enabled: 1
+    path: Assets/_Game/Scenes/Interlude.unity
+    guid: 2eb4c38792322d56b8a421185a3ddd32
+  - enabled: 1
+    path: Assets/_Game/Scenes/Ending.unity
+    guid: 02668761b4af4c4109865d52694ed418
   - enabled: 1
     path: Assets/_Game/Scenes/DayTest.unity
     guid: 08483868ce4c968b7a64d55ab42c6597

@@ -30,6 +30,18 @@ namespace LucidNightmares.Duel
         public int CardsPerDraw = 1;
         public int TrapActivations = 1;
         public bool CanHeal = true;
+        public int CreatureAttackBonus = 0;
+        public int CreatureGuardBonus = 0;
+        /// <summary>This many fewer sacrifices are needed for each summon.</summary>
+        public int SacrificeDiscount = 0;
+
+        /// <summary>Stops stacked rule changes from making a duel unplayable.</summary>
+        public void KeepPlayable()
+        {
+            StartingSanity = System.Math.Max(5, StartingSanity);
+            OpeningHand = System.Math.Max(1, OpeningHand);
+            HandLimit = System.Math.Max(2, HandLimit);
+        }
     }
 
     public class DuelistSetup

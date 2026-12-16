@@ -1,0 +1,45 @@
+Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
+
+.menu {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; align-items: center;
+    background-color: rgb(16, 12, 26);
+}
+.overlay {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; align-items: center;
+    background-color: rgba(8, 4, 16, 0.94);
+}
+.menu-panel { align-items: center; min-width: 620px; }
+.title { font-size: 92px; -unity-font-style: bold; color: rgb(240, 222, 140); margin-bottom: 48px; }
+.heading { font-size: 40px; -unity-font-style: bold; margin-bottom: 18px; -unity-text-align: middle-center; }
+.note { font-size: 22px; color: rgb(170, 160, 200); margin: 8px; -unity-text-align: middle-center; max-width: 900px; }
+.boon { font-size: 28px; color: rgb(140, 230, 150); margin: 6px; }
+.curse { font-size: 28px; color: rgb(255, 130, 130); margin: 6px; }
+.tarot-art { width: 260px; height: 260px; margin: 12px; -unity-background-scale-mode: scale-to-fit; }
+.credits { font-size: 28px; -unity-text-align: middle-center; margin-bottom: 30px; max-width: 1200px; }
+
+.button {
+    font-size: 30px; min-width: 320px; margin: 8px; padding: 10px 24px; border-radius: 8px; border-width: 2px;
+    border-color: rgb(150, 120, 200); background-color: rgb(58, 42, 92); color: rgb(240, 236, 250);
+}
+.button:hover { background-color: rgb(92, 68, 140); }
+.button:disabled { opacity: 0.4; }
+
+.setting { width: 600px; margin: 10px; font-size: 26px; }
+.setting > Label { color: rgb(232, 226, 244); min-width: 260px; }
+
+.act-title { position: absolute; top: 24px; left: 32px; font-size: 34px; -unity-font-style: bold; }
+.controls { position: absolute; top: 32px; right: 32px; font-size: 22px; color: rgb(170, 160, 200); }
+
+.editor {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; flex-direction: row; padding: 30px;
+    background-color: rgb(16, 12, 26);
+}
+.column { flex-grow: 1; flex-basis: 0; margin: 0 14px; align-items: stretch; }
+.list { flex-grow: 1; }
+.row-button {
+    font-size: 21px; margin: 3px; padding: 8px 14px; -unity-text-align: middle-left; border-radius: 6px;
+    border-width: 2px; border-color: rgb(120, 90, 160); background-color: rgb(40, 30, 60); color: rgb(240, 236, 250);
+}
+.row-button:hover { background-color: rgb(92, 68, 140); }
+.row-button:disabled { opacity: 0.45; }
+.card-detail { flex-grow: 1; align-items: center; }
