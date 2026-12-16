@@ -6,3 +6,37 @@ A deckbuilding visual novel made in Unity 6000.6.4f1.
 - Open `Assets/_Game/Scenes/MainMenu` and press Play.
 - `Docs/AddingContent.md`: where story, art, music and cards go.
 - `Docs/TeamWorkflow.md`: how we share work.
+- `AGENTS.md`: rules for AI agents.
+
+## The game
+The world's best card player beats everyone, until the losers make a deal with the devil. Every
+night since is a card duel that has to be won.
+
+- **Acts:** Prologue (with a tutorial), Limbo, Greed and a final duel against the Devil.
+- **Day:** walk around, look at things, talk, and change your deck at the card desk.
+- **Night:** card duels. Losing restarts the night.
+- **Between acts:** a tarot card that helps and hurts you.
+
+## Controls
+- **Day:** WASD or arrows to walk, `E` to use things, `Esc` for the menu.
+- **Duel:** click a card, then use the buttons.
+
+## Current state
+Playable from the main menu to the credits, with placeholder story and art and no sound. It has not
+yet been playtested by a person.
+
+Still to do: story, music and sound effects, final art, playtesting, and reading the competition rules.
+
+## More documentation
+- `Docs/Documentation.md`: how it is built (competition draft).
+- `Docs/DuelRules.md`: duel, circle and tarot rules.
+- `Docs/WritingDialogue.md`: how to write the story.
+- `Docs/PlaytestChecklist.md`
+- `AI_USAGE.md`: every use of AI.
+
+## Change log
+- **2026-12-16:** Added `AGENTS.md` and expanded this README.
+- **2026-12-16:** Built the whole campaign apart from story and audio: menu, saving, four acts, deck
+  editor, tarot, the Devil, and a Linux build command.
+- **2026-12-16:** Added rooms, interaction and Ink dialogue.
+- **2026-12-16:** Added the duel rules engine, cards, AI opponent and duel screen.
