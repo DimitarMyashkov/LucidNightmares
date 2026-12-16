@@ -1,0 +1,81 @@
+.screen { flex-direction: row; flex-grow: 1; background-color: rgb(16, 12, 26); }
+.board { flex-grow: 1; padding: 8px 16px; justify-content: space-between; }
+.side { width: 420px; padding: 12px; background-color: rgb(26, 20, 40); }
+
+Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
+
+.duelist-bar { flex-direction: row; align-items: center; height: 36px; }
+.duelist-name { font-size: 24px; -unity-font-style: bold; width: 160px; }
+.sanity { font-size: 26px; -unity-font-style: bold; width: 180px; color: rgb(240, 222, 140); }
+.counter { font-size: 18px; width: 120px; color: rgb(150, 140, 180); }
+.hurt { color: rgb(255, 92, 92); }
+.healed { color: rgb(120, 230, 140); }
+.hurt-number { font-size: 30px; color: rgb(255, 92, 92); position: absolute; left: 300px; }
+.healed-number { font-size: 30px; color: rgb(120, 230, 140); position: absolute; left: 300px; }
+
+.row { flex-direction: row; justify-content: center; align-items: center; min-height: 92px; }
+.zone {
+    width: 130px; height: 176px; margin: 0 8px; border-width: 2px; border-radius: 8px;
+    border-color: rgb(62, 50, 92);
+}
+.zone.small { height: 72px; }
+.slot {
+    width: 130px; height: 72px; margin: 0 8px; border-width: 2px; border-radius: 8px; justify-content: center;
+    border-color: rgb(120, 90, 160); background-color: rgb(40, 30, 60); -unity-background-scale-mode: scale-to-fit;
+}
+.slot-name { font-size: 14px; -unity-text-align: middle-center; }
+.slot-type { font-size: 12px; -unity-text-align: middle-center; color: rgb(150, 140, 180); }
+
+.middle { flex-direction: row; justify-content: center; align-items: center; height: 44px; }
+.status { font-size: 20px; margin-right: 24px; }
+
+.card {
+    width: 130px; height: 176px; margin: 0 6px; padding: 4px; border-width: 3px; border-radius: 8px;
+    border-color: rgb(120, 90, 160); background-color: rgb(40, 30, 60); align-items: center;
+    transition-property: translate, scale, opacity; transition-duration: 0.25s;
+}
+.card.creature { border-color: rgb(176, 112, 76); }
+.card.spell { border-color: rgb(70, 160, 148); }
+.card.lingeringspell { border-color: rgb(90, 126, 205); }
+.card.trap { border-color: rgb(182, 76, 148); }
+.card-name { font-size: 14px; -unity-font-style: bold; height: 34px; -unity-text-align: middle-center; }
+.card-art { width: 100px; height: 100px; -unity-background-scale-mode: scale-to-fit; }
+.card-stats { font-size: 16px; -unity-font-style: bold; margin-top: 4px; }
+.card.arriving { scale: 1.3 1.3; opacity: 0.2; }
+.card.in-hand:hover { translate: 0 -14px; }
+.card.unplayable { opacity: 0.5; }
+.card.selected { border-color: rgb(255, 255, 255); translate: 0 -10px; }
+.card.pickable { border-color: rgb(250, 214, 80); background-color: rgb(74, 62, 40); }
+.card.sacrifice { border-color: rgb(255, 80, 80); opacity: 0.6; }
+.card.guarding { background-color: rgb(28, 46, 74); }
+.badge {
+    position: absolute; top: 80px; font-size: 16px; -unity-font-style: bold; padding: 2px 8px;
+    background-color: rgb(60, 110, 190); border-radius: 4px; color: white;
+}
+
+.hand { flex-direction: row; justify-content: center; align-items: flex-end; min-height: 196px; }
+
+.detail { height: 440px; align-items: center; }
+.detail-name { font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.detail-art { width: 200px; height: 200px; margin: 8px; -unity-background-scale-mode: scale-to-fit; }
+.detail-kind { font-size: 16px; color: rgb(170, 160, 200); }
+.detail-text { font-size: 20px; margin-top: 10px; -unity-text-align: middle-center; }
+.detail-flavor { font-size: 16px; -unity-font-style: italic; margin-top: 10px; color: rgb(150, 140, 180); -unity-text-align: middle-center; }
+
+.actions { min-height: 190px; }
+.hint { font-size: 18px; margin-bottom: 8px; color: rgb(250, 214, 80); }
+.button {
+    font-size: 20px; margin: 3px 4px; padding: 6px 18px; border-radius: 6px; border-width: 2px;
+    border-color: rgb(150, 120, 200); background-color: rgb(58, 42, 92); color: rgb(240, 236, 250);
+}
+.button:hover { background-color: rgb(92, 68, 140); }
+
+.log { flex-grow: 1; justify-content: flex-end; overflow: hidden; }
+.log-line { font-size: 15px; color: rgb(170, 160, 200); }
+
+.overlay {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; align-items: center;
+    background-color: rgba(8, 4, 16, 0.88);
+}
+.result-title { font-size: 64px; -unity-font-style: bold; }
+.result-text { font-size: 24px; margin: 16px; }

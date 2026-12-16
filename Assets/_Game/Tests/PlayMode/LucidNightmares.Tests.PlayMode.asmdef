@@ -1,0 +1,17 @@
+{
+    "name": "LucidNightmares.Tests.PlayMode",
+    "rootNamespace": "LucidNightmares.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "LucidNightmares.Duel",
+        "LucidNightmares.Game"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

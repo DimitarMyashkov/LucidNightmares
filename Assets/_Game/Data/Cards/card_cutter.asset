@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdf4a11d134605defbc1906658e5d12c, type: 3}
+  m_Name: card_cutter
+  m_EditorClassIdentifier: LucidNightmares.Game::LucidNightmares.Game.CardAsset
+  id: card_cutter
+  displayName: Card Cutter Imp
+  type: 0
+  level: 3
+  attack: 3
+  guard: 1
+  flavorText: It was only a little cheating.
+  trigger: 0
+  effects:
+  - timing: 3
+    kind: 4
+    target: 2
+    amount: 1
+    guardAmount: 0
+    duration: 0
+  art: {fileID: 21300000, guid: cb7ea32c3f436ba1e925812bf2614e21, type: 3}

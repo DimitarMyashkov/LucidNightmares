@@ -1,0 +1,9 @@
+{
+    "name": "LucidNightmares.Game",
+    "rootNamespace": "LucidNightmares.Game",
+    "references": [
+        "LucidNightmares.Duel",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

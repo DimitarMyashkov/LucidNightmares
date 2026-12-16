@@ -14,5 +14,9 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-16 | `Assets/_Game/Scripts/Duel/` | Wrote all of the duel engine code; chose answers for points the rules did not cover | Approved the rules; asked Claude to do the work |
 | 2026-12-16 | `Assets/_Game/Tests/EditMode/` | Wrote the rule tests and ran them in Unity | |
 | 2026-12-16 | `.gitattributes`, `Docs/TeamWorkflow.md` | Wrote the two-person Git setup and artist notes | |
+| 2026-12-16 | `Assets/_Game/Scripts/` (Game, Editor, `SimpleAi.cs`, `CardText.cs`) | Wrote the enemy AI, card assets, duel screen, player movement and content generators | Asked Claude to do the work while away |
+| 2026-12-16 | `Assets/_Game/Data/` | Invented the 30 placeholder cards: names, numbers, effects, flavour text, and two decks | |
+| 2026-12-16 | `Assets/_Game/Art/Placeholders/` | Placeholder sprites, drawn by code Claude wrote (no image generator) | To be replaced by the artist |
+| 2026-12-16 | `Assets/_Game/Scenes/`, `UI/`, `Tests/PlayMode/` | Generated the scenes and styles; wrote and ran the tests | |
 
 **Music:** none yet, no AI use. **Code:** written by Claude where listed above.
