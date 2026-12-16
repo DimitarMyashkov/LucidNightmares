@@ -116,6 +116,18 @@ Examples, not decided yet:
 - Every change produces an **event** (card drawn, creature summoned, attack declared, damage dealt...).
   The duel screen animates events; playstyle tracking for the Devil counts them.
 
+## Clarifications added while coding (please check)
+
+These were not spelled out in the approved rules, so Claude picked an answer while writing the engine.
+
+- A sacrificed creature is not "destroyed": its when-destroyed effect does not run.
+- With a full board, a Level 1-3 creature may replace one of yours.
+- Summon traps fire after the creature's when-summoned effect. Spell traps fire after the spell. Attack traps fire before damage.
+- Playing a Lingering Spell counts as playing a spell. Setting a trap does not.
+- An attack is cancelled if the attacker or its target leaves the board, or the attacker is turned to Guard.
+- A creature loses its stat changes when it leaves the board.
+- Drawing from an empty deck loses even when a card effect causes the draw.
+
 ## Decisions
 
 1. Life points are called **Sanity**.

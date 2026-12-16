@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace LucidNightmares.Duel
+{
+    public partial class Duel
+    {
+        /// <summary>Everything the active duelist may do right now.</summary>
+        public List<DuelAction> LegalActions()
+        {
+            var actions = new List<DuelAction>();
+            if (IsOver) return actions;
+
+            switch (Phase)
+            {
+                case DuelPhase.Main:
+                    AddMainPhaseActions(actions);
+                    break;
+                case DuelPhase.Battle:
+                    AddAttacks(actions);
+                    actions.Add(DuelAction.EndTurn());
+                    break;
+                case DuelPhase.End:
+                    actions.AddRange(Active.Hand.Select(card => DuelAction.Discard(card.Id)));
+                    break;
+            }
+            return actions;
+        }
+
+        private bool CanAttackThisTurn => TurnNumber > 1 || Rules.FirstTurnAttack;
+
+        private void AddMainPhaseActions(List<DuelAction> actions)
+        {
+            foreach (var card in Active.Hand)
+            {
+                switch (card.Card.Type)
+                {
+                    case CardType.Creature:
+                        AddSummons(actions, card);
+                        break;
+                    case CardType.Spell:
+                        AddSpell(actions, card);
+                        break;
+                    default:
+                        if (Active.HasFreeSpellTrapZone) actions.Add(DuelAction.SetCard(card.Id));
+                        break;
+                }
+            }
+
+            foreach (var creature in Active.CreaturesOnBoard)
+            {
+                if (!creature.StanceChanged && creature.SummonedTurn != TurnNumber)
+                    actions.Add(DuelAction.ChangeStance(creature.Id));
+            }
+
+            if (CanAttackThisTurn && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
+                actions.Add(DuelAction.EnterBattle());
+
+            actions.Add(DuelAction.EndTurn());
+        }
+
+        private void AddSummons(List<DuelAction> actions, CardInstance card)
+        {
+            if (Active.HasSummoned) return;
+
+            var needed = Rules.SacrificesFor(card.Card.Level);
+            // With a full board, a small creature may still take the place of one that is given up.
+            if (needed == 0 && !Active.HasFreeCreatureZone) needed = 1;
+
+            var onBoard = Active.CreaturesOnBoard.Select(c => c.Id).ToList();
+            foreach (var sacrifices in Combinations(onBoard, needed))
+            {
+                var targets = ChosenTargets(card.Card, EffectTiming.OnSummon, sacrifices);
+                // A creature can still be summoned when its effect has nothing to aim at.
+                if (targets == null || targets.Count == 0) targets = new List<int> { 0 };
+
+                foreach (var target in targets)
+                {
+                    actions.Add(DuelAction.Summon(card.Id, Stance.Attack, sacrifices, target));
+                    actions.Add(DuelAction.Summon(card.Id, Stance.Guard, sacrifices, target));
+                }
+            }
+        }
+
+        private void AddSpell(List<DuelAction> actions, CardInstance card)
+        {
+            var targets = ChosenTargets(card.Card, EffectTiming.OnPlay, null);
+            if (targets == null)
+                actions.Add(DuelAction.CastSpell(card.Id));
+            else
+                actions.AddRange(targets.Select(target => DuelAction.CastSpell(card.Id, target)));
+        }
+
+        /// <summary>Null when the card asks for no target; otherwise the creatures that can be picked.</summary>
+        private List<int> ChosenTargets(CardDefinition card, EffectTiming timing, int[] excluded)
+        {
+            var effect = card.Effects.FirstOrDefault(e => e.timing == timing && e.NeedsChosenTarget);
+            if (effect == null) return null;
+
+            var side = effect.target == EffectTarget.ChosenEnemyCreature ? Waiting : Active;
+            return side.CreaturesOnBoard
+                .Select(c => c.Id)
+                .Where(id => excluded == null || !excluded.Contains(id))
+                .ToList();
+        }
+
+        private void AddAttacks(List<DuelAction> actions)
+        {
+            if (!CanAttackThisTurn) return;
+
+            var defenders = Waiting.CreaturesOnBoard.ToList();
+            foreach (var attacker in Active.CreaturesOnBoard)
+            {
+                if (attacker.Stance != Stance.Attack || attacker.HasAttacked) continue;
+
+                if (defenders.Count == 0)
+                    actions.Add(DuelAction.Attack(attacker.Id));
+                else
+                    actions.AddRange(defenders.Select(d => DuelAction.Attack(attacker.Id, d.Id)));
+            }
+        }
+
+        private static IEnumerable<int[]> Combinations(List<int> items, int size)
+        {
+            if (size == 0)
+            {
+                yield return Array.Empty<int>();
+                yield break;
+            }
+
+            for (var i = 0; i <= items.Count - size; i++)
+            {
+                foreach (var rest in Combinations(items.Skip(i + 1).ToList(), size - 1))
+                    yield return new[] { items[i] }.Concat(rest).ToArray();
+            }
+        }
+
+        /// <summary>Performs one legal action and everything it sets off.</summary>
+        public void Apply(DuelAction action)
+        {
+            if (!LegalActions().Contains(action))
+                throw new InvalidOperationException($"Illegal action in {Phase} phase: {action}");
+
+            switch (action.Type)
+            {
+                case ActionType.Summon:
+                    Summon(action);
+                    break;
+                case ActionType.CastSpell:
+                    CastSpell(action);
+                    break;
+                case ActionType.SetCard:
+                    SetCard(action);
+                    break;
+                case ActionType.ChangeStance:
+                    var creature = FindCreature(action.CardId);
+                    creature.StanceChanged = true;
+                    Flip(creature);
+                    break;
+                case ActionType.Attack:
+                    DeclareAttack(action);
+                    break;
+                case ActionType.EnterBattle:
+                    SetPhase(DuelPhase.Battle);
+                    break;
+                case ActionType.EndTurn:
+                    EndTurn();
+                    break;
+                case ActionType.Discard:
+                    DiscardFromHand(Active, Active.Hand.First(c => c.Id == action.CardId));
+                    if (Active.Hand.Count <= Active.Rules.HandLimit) FinishTurn();
+                    break;
+            }
+        }
+
+        private void Summon(DuelAction action)
+        {
+            var player = Active;
+            var card = player.Hand.First(c => c.Id == action.CardId);
+
+            foreach (var id in action.Sacrifices)
+            {
+                var given = FindCreature(id);
+                Remove(given);
+                player.Discard.Add(given.Source);
+                Raise(DuelEventType.CreatureSacrificed, player.Index, given.Source);
+            }
+
+            player.Hand.Remove(card);
+            player.HasSummoned = true;
+            var zone = Array.IndexOf(player.Creatures, null);
+            var creature = new Creature(card, action.Stance, TurnNumber);
+            player.Creatures[zone] = creature;
+            Raise(DuelEventType.CreatureSummoned, player.Index, card, amount: zone);
+
+            QueueEffects(card, player.Index, EffectTiming.OnSummon, action.TargetId, creature.Id);
+            _queue.Enqueue(() => FireTrap(Players[1 - player.Index], TrapTrigger.EnemySummons, creature.Id));
+            Resolve();
+        }
+
+        private void CastSpell(DuelAction action)
+        {
+            var player = Active;
+            var card = player.Hand.First(c => c.Id == action.CardId);
+            player.Hand.Remove(card);
+            player.Discard.Add(card);
+            Raise(DuelEventType.SpellCast, player.Index, card, action.TargetId);
+
+            QueueEffects(card, player.Index, EffectTiming.OnPlay, action.TargetId, 0);
+            _queue.Enqueue(() => FireTrap(Players[1 - player.Index], TrapTrigger.EnemyPlaysSpell, 0));
+            Resolve();
+        }
+
+        private void SetCard(DuelAction action)
+        {
+            var player = Active;
+            var card = player.Hand.First(c => c.Id == action.CardId);
+            player.Hand.Remove(card);
+            var zone = Array.IndexOf(player.SpellTraps, null);
+            player.SpellTraps[zone] = card;
+            Raise(DuelEventType.CardSet, player.Index, card, amount: zone);
+
+            // A Lingering Spell is played face up, so it counts as playing a spell. Setting a trap does not.
+            if (card.Card.Type == CardType.LingeringSpell)
+                _queue.Enqueue(() => FireTrap(Players[1 - player.Index], TrapTrigger.EnemyPlaysSpell, 0));
+            Resolve();
+        }
+
+        private void DeclareAttack(DuelAction action)
+        {
+            var attacker = FindCreature(action.CardId);
+            attacker.HasAttacked = true;
+            var attackerId = attacker.Id;
+            var targetId = action.TargetId;
+            var attackingPlayer = ActivePlayer;
+            var defendingPlayer = 1 - ActivePlayer;
+            Raise(DuelEventType.AttackDeclared, attackingPlayer, attacker.Source, targetId);
+
+            _queue.Enqueue(() => FireTrap(Players[defendingPlayer], TrapTrigger.EnemyAttacks, attackerId));
+            _queue.Enqueue(() =>
+            {
+                var current = FindCreature(attackerId);
+                if (current != null)
+                    RunEffects(current.Source, attackingPlayer, EffectTiming.OnAttack, targetId, attackerId);
+            });
+            _queue.Enqueue(() =>
+            {
+                var target = FindCreature(targetId);
+                if (target != null)
+                    RunEffects(target.Source, defendingPlayer, EffectTiming.OnAttacked, attackerId, targetId);
+            });
+            _queue.Enqueue(() => Battle(attackerId, targetId));
+            Resolve();
+        }
+
+        private void Battle(int attackerId, int targetId)
+        {
+            var attacker = FindCreature(attackerId);
+            var target = FindCreature(targetId);
+
+            // A trap or effect may have removed either side, or turned the attacker to Guard.
+            if (attacker == null || attacker.Stance != Stance.Attack || (targetId != 0 && target == null))
+            {
+                Raise(DuelEventType.AttackCancelled, ActivePlayer, attacker?.Source, targetId);
+                return;
+            }
+
+            var attack = AttackOf(attacker);
+            if (target == null)
+            {
+                ChangeSanity(Players[1 - attacker.Owner], -attack);
+            }
+            else if (target.Stance == Stance.Attack)
+            {
+                var difference = attack - AttackOf(target);
+                if (difference > 0)
+                {
+                    DestroyCreature(target);
+                    ChangeSanity(Players[target.Owner], -difference);
+                }
+                else if (difference < 0)
+                {
+                    DestroyCreature(attacker);
+                    ChangeSanity(Players[attacker.Owner], difference);
+                }
+                else
+                {
+                    DestroyCreature(target);
+                    DestroyCreature(attacker);
+                }
+            }
+            else
+            {
+                var difference = attack - GuardOf(target);
+                if (difference > 0) DestroyCreature(target);
+                else if (difference < 0) ChangeSanity(Players[attacker.Owner], difference);
+            }
+        }
+    }
+}

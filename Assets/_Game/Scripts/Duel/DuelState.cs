@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace LucidNightmares.Duel
+{
+    public enum DuelPhase { NotStarted, Main, Battle, End, Finished }
+
+    public enum DuelResult { None, FirstWins, SecondWins, Draw }
+
+    /// <summary>One physical copy of a card in this duel. Ids start at 1; 0 means "no card".</summary>
+    public class CardInstance
+    {
+        public readonly int Id;
+        public readonly CardDefinition Card;
+        public readonly int Owner;
+
+        public CardInstance(int id, CardDefinition card, int owner)
+        {
+            Id = id;
+            Card = card;
+            Owner = owner;
+        }
+
+        public override string ToString() => $"{Card.Name}#{Id}";
+    }
+
+    /// <summary>A creature on the board. Stat changes live here, not on the card.</summary>
+    public class Creature
+    {
+        public readonly CardInstance Source;
+        public Stance Stance;
+        public int SummonedTurn;
+        public bool HasAttacked;
+        public bool StanceChanged;
+        public int AttackBonus;
+        public int GuardBonus;
+        public int TempAttack;
+        public int TempGuard;
+
+        public Creature(CardInstance source, Stance stance, int turn)
+        {
+            Source = source;
+            Stance = stance;
+            SummonedTurn = turn;
+        }
+
+        public int Id => Source.Id;
+        public CardDefinition Card => Source.Card;
+        public int Owner => Source.Owner;
+    }
+
+    public class Duelist
+    {
+        public readonly int Index;
+        public readonly DuelistRules Rules;
+        public int Sanity;
+        public bool HasSummoned;
+        public bool DeckedOut;
+
+        /// <summary>The top of the deck is the end of the list.</summary>
+        public readonly List<CardInstance> Deck = new List<CardInstance>();
+        public readonly List<CardInstance> Hand = new List<CardInstance>();
+        public readonly List<CardInstance> Discard = new List<CardInstance>();
+        public readonly Creature[] Creatures;
+        /// <summary>Set traps and Lingering Spells.</summary>
+        public readonly CardInstance[] SpellTraps;
+
+        public Duelist(int index, DuelistRules rules, DuelRules shared)
+        {
+            Index = index;
+            Rules = rules;
+            Sanity = rules.StartingSanity;
+            Creatures = new Creature[shared.CreatureZones];
+            SpellTraps = new CardInstance[shared.SpellTrapZones];
+        }
+
+        public IEnumerable<Creature> CreaturesOnBoard => Creatures.Where(c => c != null);
+        public bool HasFreeCreatureZone => Creatures.Any(c => c == null);
+        public bool HasFreeSpellTrapZone => SpellTraps.Any(c => c == null);
+    }
+}
