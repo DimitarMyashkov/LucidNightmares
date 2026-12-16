@@ -1,8 +1,9 @@
 # Writing dialogue
 
 The story is written in [Ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md),
-a simple text format. Open `Assets/_Game/Dialogue/TestRoom.ink` for a working example. Its lines are
-placeholders for testing only.
+a simple text format. **The game's story file is `Assets/_Game/Dialogue/Story.ink`.** Every line in it
+is a placeholder: replace the lines and keep the `=== names ===`, because scenes and duels look for them.
+(`TestRoom.ink` belongs to the automated tests; leave it alone.)
 
 ## The basics
 
@@ -20,11 +21,30 @@ placeholders for testing only.
     - Eat something, at least.      // both choices continue here
     -> END
 
-## Putting it in the game
-1. Write a knot in the `.ink` file and save. Unity updates the `.json` file next to it.
-2. In the room scene, select an object, give it an **Examine** component and type the knot name.
-3. The object needs a **Collider 2D** so the player can find it.
-4. For a new portrait, select **Dialogue Box** in the scene and add an id and a picture under **Portraits**.
+## When each knot plays
 
-The game uses one `.ink` story, set on **Dialogue Box**. To split a long story into several files,
-use Ink's `INCLUDE other_file.ink`.
+| Knot | When |
+|---|---|
+| `prologue_morning`, `limbo_morning`, ... | Once, on arriving in that act's day |
+| `..._talk` | Talking to the character |
+| `..._object` | Looking at the object |
+| `..._sleep` | Using the bed (or your seat at the final); the duels start when it ends |
+| `limbo_1_intro`, `limbo_1_win`, ... | Before a duel and after winning it |
+| `ending` | After the Devil, before the credits |
+
+A knot with nothing in it is skipped.
+
+## Remembering choices
+Declare a `VAR` at the top, set it with `~`, and test it later with `{ name == "value": text }`.
+Variables are saved with the game.
+
+## Cutscenes
+`# image: name` shows a full-screen picture until `# image: none` or the end of the conversation.
+Add the picture under **Images** on the **Dialogue Box** of the scene that shows it.
+
+## Adding something new to a room
+1. Write a knot in `Story.ink` and save.
+2. In the room scene, give an object an **Examine** component, type the knot name, and add a **Collider 2D**.
+3. For a new portrait, add an id and a picture under **Portraits** on **Dialogue Box**.
+
+To split a long story into several files, use Ink's `INCLUDE other_file.ink`.

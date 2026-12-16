@@ -103,10 +103,35 @@ Creature effect timings:
 ## 9. Rule changes (circles and tarot)
 
 All numbers above live in one rules settings object, so a circle or a tarot card can change them.
-Examples, not decided yet:
-- *Limbo:* no Sanity is restored by effects.
-- *Greed:* draw 2 cards each turn, hand limit 4.
-- *Tarot "The Tower":* your traps fire twice; you start with 15 Sanity.
+**The rules in this section were proposed by Claude while coding and have not been approved yet.**
+
+### Circles (apply to both duelists)
+
+| Where | Rule |
+|---|---|
+| Prologue and finale | No change |
+| Limbo | Nobody can restore Sanity |
+| Greed | Draw 2 cards each turn, hand limit 4 |
+
+### Tarot (apply to the player, and add up)
+
+One card is drawn at random after the Prologue, Limbo and Greed. A card is never drawn twice.
+
+| Card | Meaning used | Boon | Curse |
+|---|---|---|---|
+| The Magician | Skill and resources, paid for with effort | Start with 1 more card | Start with 4 less Sanity |
+| Strength | Courage that forgets to be careful | Creatures +1 Attack | Creatures -1 Guard |
+| The Hermit | Withdrawal: safe, but with less to work with | Creatures +2 Guard | Start with 1 card fewer |
+| Death | An ending that makes room for something new | 1 sacrifice fewer | Start with 5 less Sanity |
+| The Tower | Sudden collapse, for you and for them | Traps work twice | Start with 5 less Sanity |
+| The Sun | Warmth and confidence that drop their guard | Start with 5 more Sanity | Hand limit 2 lower |
+
+Stacked cards never push you below 5 Sanity, 1 card in the opening hand or a hand limit of 2.
+
+### The Devil
+
+The game counts the creatures, spells and traps you play over all duels. The Devil then uses one of
+three decks built to answer whichever you lean on most.
 
 ## 10. Notes for the code (duel engine)
 
@@ -139,3 +164,4 @@ These were not spelled out in the approved rules, so Claude picked an answer whi
 
 - 2026-12-16: draft 1 written by Claude from the team's game concept.
 - 2026-12-16: approved by Dimitar; the open questions were settled with the proposed defaults.
+- 2026-12-16: section 9 filled in with proposed circle, tarot and Devil rules (Claude, awaiting approval).
