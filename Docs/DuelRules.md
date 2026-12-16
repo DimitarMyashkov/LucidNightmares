@@ -1,0 +1,128 @@
+# Lucid Nightmares: Duel Rules (draft 1)
+
+Status: **draft for review**. Every number here is a default that circle rules and tarot cards can change.
+Drafted with Claude (AI) on 2026-12-16; record changes made by the team below.
+
+## 1. Goal
+
+Each duelist starts with **20 Sanity**. You win when:
+- your opponent's Sanity drops to 0, or
+- your opponent has to draw from an empty deck.
+
+If both duelists reach 0 at the same moment, the duel is a draw. The story counts a draw as a loss for the player.
+
+## 2. Cards
+
+Every card has a name, a type, art, flavour text and optional effects.
+
+| Type | What it is | Key stats |
+|---|---|---|
+| **Creature** | Fights on the board | Level 1–7, Attack, Guard |
+| **Spell** | One-time effect, played from hand | – |
+| **Lingering Spell** | Stays on the board, ongoing effect | – |
+| **Trap** | Set face down, fires by itself when its condition happens | Trigger |
+
+Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Level 6–7 → Attack 6–7.
+
+## 3. Deck and board
+
+- Deck: exactly **20 cards**, at most **2 copies** of the same card.
+- Board, per duelist: **3 Creature zones**, **3 Spell/Trap zones**, a deck and a discard pile.
+- Hand limit: **6** at the end of your turn; discard down to 6.
+
+## 4. Starting a duel
+
+1. Both decks are shuffled.
+2. Each duelist draws **4 cards**.
+3. The player goes first (circle rules may change this).
+4. On the very first turn, the first duelist **does not draw** and **cannot attack**.
+
+## 5. Turn structure
+
+1. **Draw phase:** draw 1 card. Empty deck → you lose.
+2. **Main phase:** in any order:
+   - **Summon** one creature (only one per turn). It enters in Attack or Guard stance.
+   - **Play spells** from hand (any number).
+   - **Set traps and Lingering Spells** in free Spell/Trap zones (any number).
+   - **Change stance** of a creature (once per creature per turn; not the turn it was summoned).
+3. **Battle phase:** each creature in Attack stance may attack once.
+4. **End phase:** discard down to 6 cards; "until end of turn" effects end.
+
+## 6. Summoning and sacrifices
+
+| Level | Sacrifices needed |
+|---|---|
+| 1–3 | 0 |
+| 4–5 | 1 |
+| 6–7 | 2 |
+
+- Sacrificed creatures go to their owner's discard pile.
+- You may sacrifice a creature to free a zone even when all 3 zones are full.
+
+## 7. Battle
+
+Creatures may attack on the turn they were summoned (except on turn 1).
+The attacker picks a target:
+
+- **No enemy creatures:** direct attack; the opponent loses Sanity equal to the attacker's Attack.
+- **Enemy creature in Attack stance:** compare Attack values.
+  - Higher wins; the loser is destroyed and its owner loses the difference.
+  - Tie: both are destroyed, no Sanity is lost.
+- **Enemy creature in Guard stance:** compare attacker's Attack with defender's Guard.
+  - Attack higher: the defender is destroyed, no Sanity is lost.
+  - Attack lower: nothing is destroyed; the attacker's owner loses the difference.
+  - Tie: nothing happens.
+
+Example: a 5-Attack creature attacks a 3-Attack creature in Attack stance. The defender is destroyed and its owner loses 2 Sanity.
+
+## 8. Effects and traps
+
+- Effects resolve **one at a time, immediately**. There are no chains or responses.
+- If an effect causes another effect, the new one waits in a queue and resolves next (first in, first out).
+- Traps only fire **during the opponent's turn**, so a trap set this turn is ready for their next turn.
+- When an event happens, **only one trap fires**: the leftmost ready trap whose condition matches. It then goes to the discard pile.
+
+Trap conditions (first set):
+- When an enemy creature attacks
+- When the enemy summons a creature
+- When the enemy plays a spell
+
+Effect building blocks (cards combine these):
+- Deal Sanity damage / restore Sanity
+- Draw cards / discard cards
+- Change Attack or Guard (until end of turn, or permanently)
+- Destroy a creature / return a creature to hand
+- Change a creature's stance
+
+Creature effect timings:
+- When summoned
+- When destroyed
+- When it attacks / is attacked
+- At the start of your turn
+
+## 9. Rule changes (circles and tarot)
+
+All numbers above live in one rules settings object, so a circle or a tarot card can change them.
+Examples, not decided yet:
+- *Limbo:* no Sanity is restored by effects.
+- *Greed:* draw 2 cards each turn, hand limit 4.
+- *Tarot "The Tower":* your traps fire twice; you start with 15 Sanity.
+
+## 10. Notes for the code (duel engine)
+
+- Plain C#, no `UnityEngine`, so it can be tested without opening scenes.
+- Random numbers come from a **seed**, so tests and bugs can be repeated.
+- The engine can list every **legal action** right now. The UI uses it to highlight cards; the AI picks from it.
+- Every change produces an **event** (card drawn, creature summoned, attack declared, damage dealt...).
+  The duel screen animates events; playstyle tracking for the Devil counts them.
+
+## Open questions
+
+1. Is "Sanity" a good name for life points, or plain "Life"?
+2. Should creatures be able to be **set face down** (hidden) like traps? Default: no, simpler.
+3. Deck running out: instant loss (default), or lose 2 Sanity per missing card?
+4. Should the player be able to choose which trap fires? Default: no, the leftmost fires.
+
+## Change log
+
+- 2026-12-16: draft 1 written by Claude from the team's game concept.
