@@ -111,6 +111,89 @@ namespace LucidNightmares.Tests
         }
 
         [UnityTest]
+        public IEnumerator ClickingAZonePutsTheCardThere()
+        {
+            GameSession.Close();
+            SceneManager.LoadScene("Duel");
+            yield return null;
+            yield return null;
+            var screen = Object.FindAnyObjectByType<DuelScreen>();
+            var document = screen.GetComponent<UIDocument>();
+            var root = document.rootVisualElement;
+            screen.seed = 1;
+            screen.StartDuel();
+            yield return null;
+            var human = screen.Duel.Players[DuelScreen.Human];
+            var card = human.Hand.First(c => c.Card.Type == Duel.CardType.Creature && c.Card.Level <= 3);
+
+            yield return Click(root.Q($"hand-{card.Id}"));
+            yield return Click(root.Query<Button>().ToList().First(b => b.text == "Summon in Guard"));
+            yield return Screenshots.Save("duel_pick_zone", document);
+            yield return Click(root.Q("zone-you-creature-2"));
+
+            Assert.IsNotNull(human.Creatures[2], "The creature did not go to the clicked zone.");
+            Assert.AreEqual(card.Id, human.Creatures[2].Id);
+            var shown = root.Q($"creature-{card.Id}");
+            Assert.IsTrue(shown.ClassListContains("guarding"));
+            yield return null;
+            Assert.Greater(shown.worldBound.width, shown.worldBound.height, "A guarding card should lie sideways.");
+
+            var zones = root.Query(className: "zone").ToList();
+            // Layout snaps to whole screen pixels, so allow a pixel or so of difference.
+            var first = zones[0].layout.size;
+            foreach (var zone in zones)
+                Assert.Less(Vector2.Distance(first, zone.layout.size), 4f,
+                    $"Zones differ in size: {zone.name} is {zone.layout.size}, {zones[0].name} is {first}.");
+            Assert.LessOrEqual(root.Q(className: "board").Query(className: "duelist-bar").Last().worldBound.yMax,
+                root.worldBound.yMax + 1f, "The board does not fit on the screen.");
+            yield return Screenshots.Save("duel_guard", document);
+        }
+
+        [UnityTest]
+        public IEnumerator ClickingTheButtonAboveACardAttacksDirectly()
+        {
+            GameSession.Close();
+            SceneManager.LoadScene("Duel");
+            yield return null;
+            yield return null;
+            var screen = Object.FindAnyObjectByType<DuelScreen>();
+            var document = screen.GetComponent<UIDocument>();
+            var root = document.rootVisualElement;
+            screen.enemyDelay = 0f;
+            screen.seed = 1;
+            // An enemy holding only Level 7 creatures can never summon, so the way stays open.
+            var giant = new Duel.CardDefinition
+                { Id = "giant", Name = "Giant", Type = Duel.CardType.Creature, Level = 7, Attack = 7, Guard = 7 };
+            screen.Begin(new DuelConfig
+            {
+                PlayerDeck = screen.playerDeck.ToDefinitions(),
+                EnemyDeck = Enumerable.Repeat(giant, 20).ToList()
+            });
+            var human = screen.Duel.Players[DuelScreen.Human];
+            var fiend = screen.Duel.Players[1];
+            var card = human.Hand.First(c => c.Card.Type == Duel.CardType.Creature && c.Card.Level <= 3);
+            screen.Perform(Duel.DuelAction.Summon(card.Id, Duel.Stance.Attack, zone: 1));
+            screen.Perform(Duel.DuelAction.EndTurn());
+
+            // Wait out the fiend's turn.
+            for (var i = 0; i < 600 && screen.Duel.ActivePlayer != DuelScreen.Human; i++) yield return null;
+            screen.Perform(Duel.DuelAction.EnterBattle());
+            yield return null;
+
+            yield return Click(root.Q($"creature-{card.Id}"));
+            var button = root.Q("direct-attack");
+            Assert.IsNotNull(button, "No direct attack button.");
+            yield return null;
+            Assert.LessOrEqual(button.worldBound.yMax, root.Q($"creature-{card.Id}").worldBound.yMin + 1f,
+                "The button should sit above the card.");
+            yield return Screenshots.Save("duel_direct_attack", document);
+
+            var sanity = fiend.Sanity;
+            yield return Click(button);
+            Assert.Less(fiend.Sanity, sanity, "Clicking the button did not attack.");
+        }
+
+        [UnityTest]
         public IEnumerator ClickingAChoiceDoesNotSkipTheAnswer()
         {
             SceneManager.LoadScene("DayTest");

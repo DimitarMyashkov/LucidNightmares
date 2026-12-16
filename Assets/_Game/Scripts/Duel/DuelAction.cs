@@ -14,12 +14,18 @@ namespace LucidNightmares.Duel
         /// <summary>Chosen creature. 0 means none; for attacks it means a direct attack.</summary>
         public readonly int TargetId;
         public readonly Stance Stance;
+        /// <summary>
+        /// The zone (0 is leftmost) a summoned or placed card goes to. -1 means no zone applies, or, when
+        /// passed to Apply, "the leftmost free one".
+        /// </summary>
+        public readonly int Zone;
         /// <summary>Creature ids given up for a summon, in ascending order.</summary>
         public readonly int[] Sacrifices;
 
         private DuelAction(ActionType type, int cardId = 0, int targetId = 0, Stance stance = Stance.Attack,
-            int[] sacrifices = null)
+            int[] sacrifices = null, int zone = -1)
         {
+            Zone = zone;
             Type = type;
             CardId = cardId;
             TargetId = targetId;
@@ -27,13 +33,15 @@ namespace LucidNightmares.Duel
             Sacrifices = sacrifices == null ? Array.Empty<int>() : sacrifices.OrderBy(i => i).ToArray();
         }
 
-        public static DuelAction Summon(int cardId, Stance stance, int[] sacrifices = null, int targetId = 0) =>
-            new DuelAction(ActionType.Summon, cardId, targetId, stance, sacrifices);
+        public static DuelAction Summon(int cardId, Stance stance, int[] sacrifices = null, int targetId = 0,
+            int zone = -1) =>
+            new DuelAction(ActionType.Summon, cardId, targetId, stance, sacrifices, zone);
 
         public static DuelAction CastSpell(int cardId, int targetId = 0) =>
             new DuelAction(ActionType.CastSpell, cardId, targetId);
 
-        public static DuelAction SetCard(int cardId) => new DuelAction(ActionType.SetCard, cardId);
+        public static DuelAction SetCard(int cardId, int zone = -1) =>
+            new DuelAction(ActionType.SetCard, cardId, zone: zone);
 
         public static DuelAction ChangeStance(int creatureId) => new DuelAction(ActionType.ChangeStance, creatureId);
 
@@ -46,15 +54,18 @@ namespace LucidNightmares.Duel
 
         public static DuelAction Discard(int cardId) => new DuelAction(ActionType.Discard, cardId);
 
+        /// <summary>The same action without saying where the card goes.</summary>
+        public DuelAction WithoutZone() => new DuelAction(Type, CardId, TargetId, Stance, Sacrifices);
+
         public bool Equals(DuelAction other) =>
             other != null && Type == other.Type && CardId == other.CardId && TargetId == other.TargetId &&
-            Stance == other.Stance && Sacrifices.SequenceEqual(other.Sacrifices);
+            Stance == other.Stance && Zone == other.Zone && Sacrifices.SequenceEqual(other.Sacrifices);
 
         public override bool Equals(object obj) => Equals(obj as DuelAction);
 
         public override int GetHashCode() => ((int)Type * 397) ^ (CardId * 31) ^ TargetId ^ ((int)Stance << 20);
 
         public override string ToString() =>
-            $"{Type} card={CardId} target={TargetId} {Stance} [{string.Join(",", Sacrifices)}]";
+            $"{Type} card={CardId} target={TargetId} {Stance} zone={Zone} [{string.Join(",", Sacrifices)}]";
     }
 }

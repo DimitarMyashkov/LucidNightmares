@@ -13,21 +13,21 @@ Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
 .hurt-number { font-size: 30px; color: rgb(255, 92, 92); position: absolute; left: 300px; }
 .healed-number { font-size: 30px; color: rgb(120, 230, 140); position: absolute; left: 300px; }
 
-.row { flex-direction: row; justify-content: center; align-items: center; min-height: 92px; }
+.row { flex-direction: row; justify-content: center; align-items: center; margin: 2px 0; }
+/* Creature and spell / trap zones are the same square, wide enough for a card lying sideways. */
 .zone {
-    width: 130px; height: 176px; margin: 0 8px; border-width: 2px; border-radius: 8px;
-    border-color: rgb(62, 50, 92);
+    width: 180px; height: 180px; margin: 0 6px; border-width: 2px; border-radius: 8px; flex-shrink: 0;
+    justify-content: center; align-items: center; border-color: rgb(62, 50, 92);
 }
-.zone.small { height: 72px; }
-.slot {
-    width: 130px; height: 72px; margin: 0 8px; border-width: 2px; border-radius: 8px; justify-content: center;
-    border-color: rgb(120, 90, 160); background-color: rgb(40, 30, 60); -unity-background-scale-mode: scale-to-fit;
-}
-.slot-name { font-size: 14px; -unity-text-align: middle-center; }
-.slot-type { font-size: 12px; -unity-text-align: middle-center; color: rgb(150, 140, 180); }
+.zone.pickable-zone { border-color: rgb(250, 214, 80); background-color: rgba(250, 214, 80, 0.16); }
+.zone.pickable-zone:hover { background-color: rgba(250, 214, 80, 0.34); }
 
-.middle { flex-direction: row; justify-content: center; align-items: center; height: 44px; }
-.status { font-size: 20px; margin-right: 24px; }
+/* Status and turn buttons sit at the sides, leaving room above your creatures for Attack directly. */
+.middle { flex-direction: row; justify-content: space-between; align-items: center; height: 44px; }
+/* Just above the card, including the lift a selected card gets. */
+.direct-attack { position: absolute; bottom: 188px; margin: 0; padding: 3px 12px; font-size: 18px; }
+.status { font-size: 20px; }
+.turn-buttons { flex-direction: row; }
 
 .card {
     width: 130px; height: 176px; margin: 0 6px; padding: 4px; border-width: 3px; border-radius: 8px;
@@ -47,9 +47,9 @@ Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
 .card.selected { border-color: rgb(255, 255, 255); translate: 0 -10px; }
 .card.pickable { border-color: rgb(250, 214, 80); background-color: rgb(74, 62, 40); }
 .card.sacrifice { border-color: rgb(255, 80, 80); opacity: 0.6; }
-.card.guarding { background-color: rgb(28, 46, 74); }
+.card.guarding { background-color: rgb(28, 46, 74); rotate: 90deg; }
 .badge {
-    position: absolute; top: 80px; font-size: 16px; -unity-font-style: bold; padding: 2px 8px;
+    position: absolute; bottom: -1px; font-size: 16px; -unity-font-style: bold; padding: 2px 8px;
     background-color: rgb(60, 110, 190); border-radius: 4px; color: white;
 }
 

@@ -43,7 +43,8 @@ namespace LucidNightmares.Duel
                         AddSpell(actions, card);
                         break;
                     default:
-                        if (Active.HasFreeSpellTrapZone) actions.Add(DuelAction.SetCard(card.Id));
+                        for (var zone = 0; zone < Active.SpellTraps.Length; zone++)
+                            if (Active.SpellTraps[zone] == null) actions.Add(DuelAction.SetCard(card.Id, zone));
                         break;
                 }
             }
@@ -74,11 +75,16 @@ namespace LucidNightmares.Duel
                 var targets = ChosenTargets(card.Card, EffectTiming.OnSummon, sacrifices);
                 // A creature can still be summoned when its effect has nothing to aim at.
                 if (targets == null || targets.Count == 0) targets = new List<int> { 0 };
+                // Free zones, counting the ones the sacrifices are about to leave.
+                var zones = Enumerable.Range(0, Active.Creatures.Length)
+                    .Where(z => Active.Creatures[z] == null || sacrifices.Contains(Active.Creatures[z].Id))
+                    .ToList();
 
                 foreach (var target in targets)
                 {
-                    actions.Add(DuelAction.Summon(card.Id, Stance.Attack, sacrifices, target));
-                    actions.Add(DuelAction.Summon(card.Id, Stance.Guard, sacrifices, target));
+                    foreach (var stance in new[] { Stance.Attack, Stance.Guard })
+                        actions.AddRange(zones.Select(zone =>
+                            DuelAction.Summon(card.Id, stance, sacrifices, target, zone)));
                 }
             }
         }
@@ -139,8 +145,11 @@ namespace LucidNightmares.Duel
         /// <summary>Performs one legal action and everything it sets off.</summary>
         public void Apply(DuelAction action)
         {
-            if (!LegalActions().Contains(action))
-                throw new InvalidOperationException($"Illegal action in {Phase} phase: {action}");
+            var legal = LegalActions();
+            var chosen = action.Zone < 0
+                ? legal.FirstOrDefault(a => a.WithoutZone().Equals(action))
+                : legal.Contains(action) ? action : null;
+            action = chosen ?? throw new InvalidOperationException($"Illegal action in {Phase} phase: {action}");
 
             switch (action.Type)
             {
@@ -189,7 +198,7 @@ namespace LucidNightmares.Duel
 
             player.Hand.Remove(card);
             player.HasSummoned = true;
-            var zone = Array.IndexOf(player.Creatures, null);
+            var zone = action.Zone;
             var creature = new Creature(card, action.Stance, TurnNumber);
             player.Creatures[zone] = creature;
             Raise(DuelEventType.CreatureSummoned, player.Index, card, amount: zone);
@@ -217,7 +226,7 @@ namespace LucidNightmares.Duel
             var player = Active;
             var card = player.Hand.First(c => c.Id == action.CardId);
             player.Hand.Remove(card);
-            var zone = Array.IndexOf(player.SpellTraps, null);
+            var zone = action.Zone;
             player.SpellTraps[zone] = card;
             Raise(DuelEventType.CardSet, player.Index, card, amount: zone);
 

@@ -78,6 +78,11 @@ namespace LucidNightmares.Tests
             yield return Screenshots.Save("duel_result", document);
         }
 
+        private static void ClickZone(DuelScreen screen, DuelAction action)
+        {
+            if (screen.Selection != null && screen.Selection.PickableZones().Count > 0) screen.ClickZone(action.Zone);
+        }
+
         internal static void Click(DuelScreen screen, DuelAction action)
         {
             var legal = screen.Duel.LegalActions();
@@ -89,6 +94,11 @@ namespace LucidNightmares.Tests
                                                    a.Stance == action.Stance));
                     ClickCreatures(screen, action);
                     break;
+                case ActionType.SetCard:
+                    screen.ClickHandCard(action.CardId);
+                    screen.Choose(legal.Where(a => a.Type == ActionType.SetCard && a.CardId == action.CardId));
+                    ClickZone(screen, action);
+                    break;
                 case ActionType.CastSpell:
                     screen.ClickHandCard(action.CardId);
                     screen.Choose(legal.Where(a => a.Type == ActionType.CastSpell && a.CardId == action.CardId));
@@ -96,7 +106,7 @@ namespace LucidNightmares.Tests
                     break;
                 case ActionType.Attack:
                     screen.ClickCreature(action.CardId);
-                    if (action.TargetId == 0) screen.Perform(action);
+                    if (action.TargetId == 0) Ui.Press("direct-attack");
                     else screen.ClickCreature(action.TargetId);
                     break;
                 case ActionType.Discard:
@@ -112,6 +122,7 @@ namespace LucidNightmares.Tests
         {
             foreach (var id in action.Sacrifices)
                 if (screen.Selection != null) screen.ClickCreature(id);
+            ClickZone(screen, action);
             if (screen.Selection != null && action.TargetId != 0) screen.ClickCreature(action.TargetId);
         }
     }

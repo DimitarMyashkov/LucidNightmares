@@ -82,7 +82,8 @@ namespace LucidNightmares.EditorTools
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/_Game/UI/LucidTheme.tss");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(1920, 1080);
-            panel.match = 0.5f;
+            // The whole 1920x1080 board stays on screen, whatever the window's shape.
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
             AssetDatabase.CreateAsset(panel, path);
             return panel;
         }

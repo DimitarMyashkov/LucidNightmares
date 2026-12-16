@@ -44,7 +44,11 @@ Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Le
    - **Summon** one creature (only one per turn). It enters in Attack or Guard stance.
    - **Play spells** from hand (any number).
    - **Set traps and Lingering Spells** in free Spell/Trap zones (any number).
-   - **Change stance** of a creature (once per creature per turn; not the turn it was summoned).
+   - **Change stance** of a creature (once per creature per turn; not the turn it was summoned). This does
+     **not** use up your summon, and there is no limit on how many of your creatures change stance in a turn.
+
+When you summon a creature, or set a trap or Lingering Spell, **you choose which free zone** it goes to.
+A Guard-stance creature is shown lying sideways.
 3. **Battle phase:** each creature in Attack stance may attack once.
 4. **End phase:** discard down to 6 cards; "until end of turn" effects end.
 
@@ -165,3 +169,4 @@ These were not spelled out in the approved rules, so Claude picked an answer whi
 - 2026-12-16: draft 1 written by Claude from the team's game concept.
 - 2026-12-16: approved by Dimitar; the open questions were settled with the proposed defaults.
 - 2026-12-16: section 9 filled in with proposed circle, tarot and Devil rules (Claude, awaiting approval).
+- 2026-12-16: Dimitar asked for zones chosen by the player and stance changes separate from the summon.

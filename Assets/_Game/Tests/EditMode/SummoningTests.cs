@@ -110,5 +110,66 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(Stance.Guard, creature.Stance);
             CollectionAssert.DoesNotContain(duel.LegalActions(), change);
         }
+
+        [Test]
+        public void ChangingStancesDoesNotUseUpTheSummon()
+        {
+            var first = TestCards.Creature(2, 2);
+            var second = TestCards.Creature(3, 3);
+            var third = TestCards.Creature(1, 3);
+            var duel = TestCards.Duel(new[] { first, second, third }, firstRules: BigHand);
+
+            var a = duel.Summon(first, Stance.Guard);
+            duel.Pass();
+            duel.Pass();
+            var b = duel.Summon(second, Stance.Guard);
+            duel.Pass();
+            duel.Pass();
+
+            duel.Apply(DuelAction.ChangeStance(a.Id));
+            duel.Apply(DuelAction.ChangeStance(b.Id));
+
+            Assert.IsTrue(CanSummon(duel, third));
+            duel.Summon(third);
+            Assert.AreEqual(3, duel.Active.CreaturesOnBoard.Count());
+        }
+
+        [Test]
+        public void TheZoneIsChosenByThePlayer()
+        {
+            var creature = TestCards.Creature(2, 2);
+            var trap = TestCards.Trap("snare", TrapTrigger.EnemyAttacks);
+            var duel = TestCards.Duel(new[] { creature, trap });
+            var summoned = duel.InHand(creature);
+            var set = duel.InHand(trap);
+
+            duel.Apply(DuelAction.Summon(summoned.Id, Stance.Attack, zone: 2));
+            duel.Apply(DuelAction.SetCard(set.Id, 1));
+
+            Assert.AreEqual(summoned.Id, duel.Active.Creatures[2].Id);
+            Assert.IsNull(duel.Active.Creatures[0]);
+            Assert.AreSame(set, duel.Active.SpellTraps[1]);
+            Assert.IsNull(duel.Active.SpellTraps[0]);
+        }
+
+        [Test]
+        public void ASacrificedCreaturesZoneCanBeReused()
+        {
+            var small = TestCards.Creature(1, 2);
+            var big = TestCards.Creature(5, 5, level: 5);
+            var duel = TestCards.Duel(new[] { small, big });
+            var fodder = duel.Summon(small);
+            duel.Pass();
+            duel.Pass();
+
+            var summons = duel.LegalActions()
+                .Where(a => a.Type == ActionType.Summon && a.CardId == duel.InHand(big).Id && a.Stance == Stance.Attack)
+                .ToList();
+
+            CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, summons.Select(a => a.Zone).ToArray());
+            duel.Apply(summons.First(a => a.Zone == 0));
+            Assert.IsNull(duel.FindCreature(fodder.Id));
+            Assert.AreEqual(5, duel.Active.Creatures[0].Card.Level);
+        }
     }
 }

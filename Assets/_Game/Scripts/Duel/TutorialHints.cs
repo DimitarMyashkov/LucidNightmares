@@ -8,10 +8,13 @@ namespace LucidNightmares.Duel
         /// <param name="player">The duelist being taught.</param>
         /// <param name="selected">The card in hand the player has clicked, or null.</param>
         /// <param name="picking">True while a sacrifice or a target still has to be clicked.</param>
-        public static string For(Duel duel, int player, CardDefinition selected, bool picking)
+        /// <param name="pickingZone">True while the player still has to click a zone.</param>
+        public static string For(Duel duel, int player, CardDefinition selected, bool picking,
+            bool pickingZone = false)
         {
             if (duel.IsOver) return "";
             if (duel.ActivePlayer != player) return "Your opponent is playing. The log on the right says what happens.";
+            if (pickingZone) return "Now click a glowing zone to choose where the card goes.";
             if (picking) return "Now click the glowing creature you want to sacrifice or target.";
             if (duel.Phase == DuelPhase.End) return "You hold too many cards. Click one to discard it.";
 
@@ -19,7 +22,7 @@ namespace LucidNightmares.Duel
             if (duel.Phase == DuelPhase.Battle)
             {
                 return legal.Any(a => a.Type == ActionType.Attack)
-                    ? "Click your creature, then an enemy creature. If there is none, attack directly."
+                    ? "Click your creature, then an enemy creature. If there is none, press Attack directly above yours."
                     : "No attacks left. Press End turn.";
             }
 

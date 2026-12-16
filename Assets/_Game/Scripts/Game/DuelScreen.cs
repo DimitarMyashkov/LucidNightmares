@@ -171,6 +171,15 @@ namespace LucidNightmares.Game
             Refresh();
         }
 
+        /// <summary>Puts the card being played into this zone of yours.</summary>
+        public void ClickZone(int zone)
+        {
+            if (!PlayersMove || Selection == null || !Selection.PickableZones().Contains(zone)) return;
+            Selection.PickZone(zone);
+            if (Selection.Ready != null) Perform(Selection.Ready);
+            else Refresh();
+        }
+
         /// <summary>Starts an action that may still need clicks, such as a summon with sacrifices.</summary>
         public void Choose(IEnumerable<DuelAction> options)
         {
@@ -225,10 +234,12 @@ namespace LucidNightmares.Game
             DrawSpellTraps(board, Duel.Players[Human]);
             DrawHand(board);
             DrawDuelistBar(board, Duel.Players[Human], "You");
+            var pickingZone = Selection != null && Selection.PickableZones().Count > 0;
 
             var selectedCard = Duel.Players[Human].Hand.FirstOrDefault(c => c.Id == SelectedCard);
             if (Config.Tutorial && !Duel.IsOver)
-                Text(side, TutorialHints.For(Duel, Human, selectedCard?.Card, Selection != null), "tutorial");
+                Text(side, TutorialHints.For(Duel, Human, selectedCard?.Card, Selection != null,
+                    pickingZone), "tutorial");
             if (!string.IsNullOrEmpty(Config.RuleText)) Text(side, Config.RuleText, "rule-text");
 
             _detail = Box(side, "detail");
@@ -293,20 +304,20 @@ namespace LucidNightmares.Game
         {
             var row = Box(parent, "row");
             var pickable = Selection?.Pickable() ?? new HashSet<int>();
-            foreach (var creature in duelist.Creatures)
+            var zones = PickableZones(duelist, ActionType.Summon);
+            for (var index = 0; index < duelist.Creatures.Length; index++)
             {
-                if (creature == null)
-                {
-                    Box(row, "zone");
-                    continue;
-                }
+                var zone = Zone(row, duelist, "creature", index, zones.Contains(index));
+                var creature = duelist.Creatures[index];
+                if (creature == null) continue;
 
-                var card = CardElement(row, creature.Card, Duel.AttackOf(creature), Duel.GuardOf(creature));
+                var card = CardElement(zone, creature.Card, Duel.AttackOf(creature), Duel.GuardOf(creature));
                 card.name = $"creature-{creature.Id}";
                 if (creature.Stance == Stance.Guard)
                 {
                     card.AddToClassList("guarding");
-                    Text(card, "GUARD", "badge");
+                    // Upright, so the number that matters can be read while the card lies sideways.
+                    Text(zone, $"GUARD {Duel.GuardOf(creature)}", "badge").pickingMode = PickingMode.Ignore;
                 }
                 if (creature.Id == SelectedCard) card.AddToClassList("selected");
                 if (pickable.Contains(creature.Id)) card.AddToClassList("pickable");
@@ -321,48 +332,76 @@ namespace LucidNightmares.Game
 
                 var id = creature.Id;
                 var definition = creature.Card;
-                card.RegisterCallback<ClickEvent>(_ => ClickCreature(id));
+                // A creature about to be sacrificed stands in a zone that can be picked.
+                var place = index;
+                if (zones.Contains(index)) card.RegisterCallback<ClickEvent>(_ => ClickZone(place));
+                else card.RegisterCallback<ClickEvent>(_ => ClickCreature(id));
                 card.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
+
+                var direct = DuelAction.Attack(id);
+                if (id == SelectedCard && PlayersMove && Duel.LegalActions().Contains(direct))
+                {
+                    var attack = UiKit.Button(zone, "Attack directly", () => Perform(direct));
+                    attack.name = "direct-attack";
+                    attack.AddToClassList("direct-attack");
+                }
             }
         }
 
         private void DrawSpellTraps(VisualElement parent, Duelist duelist)
         {
             var row = Box(parent, "row");
-            foreach (var instance in duelist.SpellTraps)
+            var zones = PickableZones(duelist, ActionType.SetCard);
+            for (var index = 0; index < duelist.SpellTraps.Length; index++)
             {
-                if (instance == null)
-                {
-                    Box(row, "zone").AddToClassList("small");
-                    continue;
-                }
+                var zone = Zone(row, duelist, "spell", index, zones.Contains(index));
+                var instance = duelist.SpellTraps[index];
+                if (instance == null) continue;
 
-                var hidden = duelist.Index != Human && instance.Card.Type == CardType.Trap;
-                var slot = Box(row, "slot");
-                if (hidden)
+                if (duelist.Index != Human && instance.Card.Type == CardType.Trap)
                 {
-                    slot.name = "face-down";
-                    slot.style.backgroundImage = new StyleBackground(cardBack);
+                    var back = Box(zone, "card");
+                    back.name = "face-down";
+                    back.style.backgroundImage = new StyleBackground(cardBack);
                     continue;
                 }
-                Text(slot, instance.Card.Name, "slot-name");
-                Text(slot, instance.Card.Type == CardType.Trap ? "Trap" : "Lingering", "slot-type");
                 var definition = instance.Card;
-                slot.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
+                var card = CardElement(zone, definition, definition.Attack, definition.Guard);
+                card.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
             }
         }
+
+        /// <summary>One place on the board. Empty ones that can take the card being played are clickable.</summary>
+        private VisualElement Zone(VisualElement row, Duelist duelist, string kind, int index, bool pickable)
+        {
+            var zone = Box(row, "zone");
+            zone.name = $"zone-{(duelist.Index == Human ? "you" : "fiend")}-{kind}-{index}";
+            if (pickable)
+            {
+                zone.AddToClassList("pickable-zone");
+                var occupied = kind == "creature" && duelist.Creatures[index] != null;
+                if (!occupied) zone.RegisterCallback<ClickEvent>(_ => ClickZone(index));
+            }
+            return zone;
+        }
+
+        private HashSet<int> PickableZones(Duelist duelist, ActionType type) =>
+            duelist.Index == Human && Selection != null && Selection.Type == type
+                ? Selection.PickableZones()
+                : new HashSet<int>();
 
         private void DrawMiddle(VisualElement parent)
         {
             var middle = Box(parent, "middle");
             var whose = Duel.ActivePlayer == Human ? "Your turn" : $"{Config.OpponentName} is thinking...";
             Text(middle, $"Turn {Duel.TurnNumber}  ·  {whose}  ·  {Duel.Phase}", "status");
+            var buttons = Box(middle, "turn-buttons");
             if (!PlayersMove) return;
 
             if (Duel.LegalActions().Contains(DuelAction.EnterBattle()))
-                Button(middle, "Battle", () => Perform(DuelAction.EnterBattle()));
+                Button(buttons, "Battle", () => Perform(DuelAction.EnterBattle()));
             if (Duel.LegalActions().Contains(DuelAction.EndTurn()))
-                Button(middle, "End turn", () => Perform(DuelAction.EndTurn()));
+                Button(buttons, "End turn", () => Perform(DuelAction.EndTurn()));
         }
 
         private void DrawHand(VisualElement parent)
@@ -405,6 +444,7 @@ namespace LucidNightmares.Game
             {
                 Text(panel, Selection.SacrificesLeft > 0
                     ? $"Click {Selection.SacrificesLeft} of your creatures to sacrifice."
+                    : Selection.PickableZones().Count > 0 ? "Click a glowing zone to put the card there."
                     : "Click a target.", "hint");
                 Button(panel, "Cancel", () =>
                 {
@@ -424,14 +464,11 @@ namespace LucidNightmares.Game
                 AddSummonButtons(panel);
                 var casts = Legal(ActionType.CastSpell, SelectedCard);
                 if (casts.Count > 0) Button(panel, "Cast", () => Choose(casts));
-                if (Legal(ActionType.SetCard, SelectedCard).Count > 0)
-                    Button(panel, "Place", () => Perform(DuelAction.SetCard(SelectedCard)));
+                var places = Legal(ActionType.SetCard, SelectedCard);
+                if (places.Count > 0) Button(panel, "Place", () => Choose(places));
                 if (Legal(ActionType.ChangeStance, SelectedCard).Count > 0)
                     Button(panel, "Change stance", () => Perform(DuelAction.ChangeStance(SelectedCard)));
             }
-
-            var direct = DuelAction.Attack(SelectedCard);
-            if (Duel.LegalActions().Contains(direct)) Button(panel, "Attack directly", () => Perform(direct));
         }
 
         private void AddSummonButtons(VisualElement panel)
