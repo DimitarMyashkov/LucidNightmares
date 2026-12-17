@@ -15,7 +15,7 @@ namespace LucidNightmares.Game
         {
             var root = UiKit.Root(GetComponent<UIDocument>(), styles);
             var screen = UiKit.Box(root, "menu");
-            UiKit.Text(screen, "Lucid Nightmares", "title");
+            UiKit.Text(screen, "Lucid Nightmares: Devil's Hand", "title");
             _panel = UiKit.Box(screen, "menu-panel");
             ShowMain();
         }
