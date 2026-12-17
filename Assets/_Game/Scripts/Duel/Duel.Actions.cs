@@ -15,10 +15,12 @@ namespace LucidNightmares.Duel
             switch (Phase)
             {
                 case DuelPhase.Main:
+                case DuelPhase.SecondMain:
                     AddMainPhaseActions(actions);
                     break;
                 case DuelPhase.Battle:
                     AddAttacks(actions);
+                    actions.Add(DuelAction.EndBattle());
                     actions.Add(DuelAction.EndTurn());
                     break;
                 case DuelPhase.End:
@@ -51,11 +53,11 @@ namespace LucidNightmares.Duel
 
             foreach (var creature in Active.CreaturesOnBoard)
             {
-                if (!creature.StanceChanged && creature.SummonedTurn != TurnNumber)
+                if (!creature.StanceChanged && !creature.HasAttacked && creature.SummonedTurn != TurnNumber)
                     actions.Add(DuelAction.ChangeStance(creature.Id));
             }
 
-            if (CanAttackThisTurn && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
+            if (Phase == DuelPhase.Main && CanAttackThisTurn && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
                 actions.Add(DuelAction.EnterBattle());
 
             actions.Add(DuelAction.EndTurn());
@@ -172,6 +174,9 @@ namespace LucidNightmares.Duel
                     break;
                 case ActionType.EnterBattle:
                     SetPhase(DuelPhase.Battle);
+                    break;
+                case ActionType.EndBattle:
+                    SetPhase(DuelPhase.SecondMain);
                     break;
                 case ActionType.EndTurn:
                     EndTurn();

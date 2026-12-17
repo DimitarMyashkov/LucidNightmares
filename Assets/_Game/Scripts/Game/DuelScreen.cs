@@ -394,14 +394,27 @@ namespace LucidNightmares.Game
         {
             var middle = Box(parent, "middle");
             var whose = Duel.ActivePlayer == Human ? "Your turn" : $"{Config.OpponentName} is thinking...";
-            Text(middle, $"Turn {Duel.TurnNumber}  ·  {whose}  ·  {Duel.Phase}", "status");
+            Text(middle, $"Turn {Duel.TurnNumber}  ·  {whose}  ·  {PhaseName(Duel.Phase)}", "status");
             var buttons = Box(middle, "turn-buttons");
             if (!PlayersMove) return;
 
             if (Duel.LegalActions().Contains(DuelAction.EnterBattle()))
                 Button(buttons, "Battle", () => Perform(DuelAction.EnterBattle()));
+            if (Duel.LegalActions().Contains(DuelAction.EndBattle()))
+                Button(buttons, "Main phase 2", () => Perform(DuelAction.EndBattle()));
             if (Duel.LegalActions().Contains(DuelAction.EndTurn()))
                 Button(buttons, "End turn", () => Perform(DuelAction.EndTurn()));
+        }
+
+        private static string PhaseName(DuelPhase phase)
+        {
+            switch (phase)
+            {
+                case DuelPhase.Main: return "Main phase 1";
+                case DuelPhase.SecondMain: return "Main phase 2";
+                case DuelPhase.End: return "End phase";
+                default: return phase.ToString();
+            }
         }
 
         private void DrawHand(VisualElement parent)

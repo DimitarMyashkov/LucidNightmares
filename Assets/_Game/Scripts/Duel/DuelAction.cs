@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace LucidNightmares.Duel
 {
-    public enum ActionType { Summon, CastSpell, SetCard, ChangeStance, Attack, EnterBattle, EndTurn, Discard }
+    public enum ActionType { Summon, CastSpell, SetCard, ChangeStance, Attack, EnterBattle, EndBattle, EndTurn, Discard }
 
     /// <summary>Something the active duelist can do. Two actions with the same values are equal.</summary>
     public sealed class DuelAction : IEquatable<DuelAction>
@@ -49,6 +49,9 @@ namespace LucidNightmares.Duel
             new DuelAction(ActionType.Attack, attackerId, targetId);
 
         public static DuelAction EnterBattle() => new DuelAction(ActionType.EnterBattle);
+
+        /// <summary>Leaves the battle for the second main phase.</summary>
+        public static DuelAction EndBattle() => new DuelAction(ActionType.EndBattle);
 
         public static DuelAction EndTurn() => new DuelAction(ActionType.EndTurn);
 

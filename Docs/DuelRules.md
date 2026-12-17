@@ -40,7 +40,7 @@ Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Le
 ## 5. Turn structure
 
 1. **Draw phase:** draw 1 card. Empty deck → you lose.
-2. **Main phase:** in any order:
+2. **Main phase 1:** in any order:
    - **Summon** one creature (only one per turn). It enters in Attack or Guard stance.
    - **Play spells** from hand (any number).
    - **Set traps and Lingering Spells** in free Spell/Trap zones (any number).
@@ -50,7 +50,10 @@ Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Le
 When you summon a creature, or set a trap or Lingering Spell, **you choose which free zone** it goes to.
 A Guard-stance creature is shown lying sideways.
 3. **Battle phase:** each creature in Attack stance may attack once.
-4. **End phase:** discard down to 6 cards; "until end of turn" effects end.
+4. **Main phase 2:** after a battle, the same actions as in Main phase 1. You still get only **one summon
+   per turn** across both, and a creature that attacked cannot change stance. A turn without a battle
+   (such as the very first) has no second main phase.
+5. **End phase:** discard down to 6 cards; "until end of turn" effects end.
 
 ## 6. Summoning and sacrifices
 
@@ -170,3 +173,4 @@ These were not spelled out in the approved rules, so Claude picked an answer whi
 - 2026-12-16: approved by Dimitar; the open questions were settled with the proposed defaults.
 - 2026-12-16: section 9 filled in with proposed circle, tarot and Devil rules (Claude, awaiting approval).
 - 2026-12-16: Dimitar asked for zones chosen by the player and stance changes separate from the summon.
+- 2026-12-17: Dimitar asked for a second main phase after battle.

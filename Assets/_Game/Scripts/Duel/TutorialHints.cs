@@ -23,7 +23,7 @@ namespace LucidNightmares.Duel
             {
                 return legal.Any(a => a.Type == ActionType.Attack)
                     ? "Click your creature, then an enemy creature. If there is none, press Attack directly above yours."
-                    : "No attacks left. Press End turn.";
+                    : "No attacks left. Press Main phase 2 to keep playing cards, or End turn.";
             }
 
             if (selected != null)

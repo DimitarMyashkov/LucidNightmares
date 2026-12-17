@@ -27,5 +27,6 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-16 | Automated tests, build command, `Docs/` guides and documentation draft | Wrote them | To review |
 | 2026-12-16 | `AGENTS.md`, `README.md` | Wrote the agent instructions and the README documentation | Asked for the rule that agents document their work after every commit |
 | 2026-12-16 | Duel engine, duel screen, `Duel.uss`, duel tests, `Docs/DuelRules.md` | Added choosing a zone, sideways Guard cards, equal-sized zones and the attack button above the card, with tests | Asked for these changes after looking at the duel |
+| 2026-12-17 | Duel engine, enemy AI, duel screen, tutorial hints, duel tests, `Docs/DuelRules.md` | Added the second main phase after battle, with tests | Asked for it |
 
 **Music and sound effects:** none yet, no AI use. **Code:** written by Claude where listed above.

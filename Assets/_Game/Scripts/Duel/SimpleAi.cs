@@ -26,7 +26,9 @@ namespace LucidNightmares.Duel
                 best = action;
                 bestScore = score;
             }
-            return best ?? legal.FirstOrDefault(a => a.Type == ActionType.EndTurn) ?? legal[0];
+            // With nothing left to attack, look for something to play before ending the turn.
+            return best ?? legal.FirstOrDefault(a => a.Type == ActionType.EndBattle)
+                ?? legal.FirstOrDefault(a => a.Type == ActionType.EndTurn) ?? legal[0];
         }
 
         private static CardInstance InHand(Duel duel, int id) => duel.Active.Hand.First(c => c.Id == id);
@@ -37,7 +39,8 @@ namespace LucidNightmares.Duel
         private static int BoardValue(Duel duel, Creature creature) =>
             duel.AttackOf(creature) + duel.GuardOf(creature);
 
-        private static bool CanAttackThisTurn(Duel duel) => duel.TurnNumber > 1 || duel.Rules.FirstTurnAttack;
+        private static bool CanAttackThisTurn(Duel duel) =>
+            duel.Phase != DuelPhase.SecondMain && (duel.TurnNumber > 1 || duel.Rules.FirstTurnAttack);
 
         private int Score(Duel duel, DuelAction action)
         {

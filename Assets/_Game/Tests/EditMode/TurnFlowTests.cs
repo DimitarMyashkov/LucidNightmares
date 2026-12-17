@@ -63,6 +63,48 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
+        public void ASecondMainPhaseFollowsBattle()
+        {
+            var early = TestCards.Creature(2, 2);
+            var late = TestCards.Creature(3, 3);
+            var trap = TestCards.Trap("snare", TrapTrigger.EnemyAttacks);
+            var spell = TestCards.Spell("think");
+            var duel = TestCards.Duel(new[] { early, trap, spell, late });
+            duel.Pass();
+            duel.Pass();
+            var attacker = duel.Summon(early);
+
+            duel.Attack(attacker);
+            duel.Apply(DuelAction.EndBattle());
+
+            Assert.AreEqual(DuelPhase.SecondMain, duel.Phase);
+            CollectionAssert.DoesNotContain(duel.LegalActions(), DuelAction.EnterBattle());
+            duel.Set(trap);
+            duel.Cast(spell);
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.Summon),
+                "Both main phases share the turn's one summon.");
+        }
+
+        [Test]
+        public void TheSummonCanWaitForTheSecondMainPhase()
+        {
+            var early = TestCards.Creature(2, 2);
+            var late = TestCards.Creature(3, 3);
+            var duel = TestCards.Duel(new[] { early, late });
+            var attacker = duel.Summon(early);
+            duel.Pass();
+            duel.Pass();
+
+            duel.Attack(attacker);
+            duel.Apply(DuelAction.EndBattle());
+
+            CollectionAssert.DoesNotContain(duel.LegalActions(), DuelAction.ChangeStance(attacker.Id),
+                "A creature that attacked keeps its stance.");
+            duel.Summon(late);
+            Assert.AreEqual(2, duel.Active.CreaturesOnBoard.Count());
+        }
+
+        [Test]
         public void TemporaryChangesEndWithTheTurn()
         {
             var boost = TestCards.Spell("boost",

@@ -191,6 +191,14 @@ namespace LucidNightmares.Tests
             var sanity = fiend.Sanity;
             yield return Click(button);
             Assert.Less(fiend.Sanity, sanity, "Clicking the button did not attack.");
+
+            yield return Click(root.Query<Button>().ToList().First(b => b.text == "Main phase 2"));
+            Assert.AreEqual(Duel.DuelPhase.SecondMain, screen.Duel.Phase);
+            var second = human.Hand.First(c => c.Card.Type == Duel.CardType.Creature && c.Card.Level <= 3);
+            yield return Click(root.Q($"hand-{second.Id}"));
+            Assert.IsNotNull(root.Query<Button>().ToList().FirstOrDefault(b => b.text == "Summon in Guard"),
+                "Nothing to summon with in the second main phase.");
+            yield return Screenshots.Save("duel_main_phase_2", document);
         }
 
         [UnityTest]

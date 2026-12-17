@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace LucidNightmares.Duel
 {
-    public enum DuelPhase { NotStarted, Main, Battle, End, Finished }
+    public enum DuelPhase { NotStarted, Main, Battle, SecondMain, End, Finished }
 
     public enum DuelResult { None, FirstWins, SecondWins, Draw }
 
