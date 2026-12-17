@@ -24,12 +24,14 @@ night since is a card duel that has to be won.
   A turn runs Main phase 1, Battle, Main phase 2, with one summon across both main phases.
 
 ## Current state
-Playable from the main menu to the credits, with placeholder story and art and no sound. It has not
-yet been playtested by a person.
+Playable from the main menu to the credits, with placeholder story and art and no sound. The duels have
+been playtested by the team; the rest has not.
 
-Still to do: story, music and sound effects, final art, playtesting, and reading the competition rules.
+Still to do: story, music and sound effects, final art, more playtesting, and what the competition
+requires (see `Docs/CompetitionRules.md`).
 
 ## More documentation
+- `Docs/CompetitionRules.md`: deadlines and what must be handed in.
 - `Docs/Documentation.md`: how it is built (competition draft).
 - `Docs/DuelRules.md`: duel, circle and tarot rules.
 - `Docs/WritingDialogue.md`: how to write the story.
@@ -37,6 +39,7 @@ Still to do: story, music and sound effects, final art, playtesting, and reading
 - `AI_USAGE.md`: every use of AI.
 
 ## Change log
+- **2026-12-17:** Added a summary of the competition rules; the main menu shows the full title.
 - **2026-12-17:** Added a second main phase after battle.
 - **2026-12-16:** Duel board: you choose the zone, all zones are the same size, Guard cards lie sideways
   and the direct attack button sits above the card.
