@@ -37,8 +37,14 @@ requires (see `Docs/CompetitionRules.md`).
 - `Docs/WritingDialogue.md`: how to write the story.
 - `Docs/PlaytestChecklist.md`
 - `AI_USAGE.md`: every use of AI.
+- `Docs/third-party-resources.md`: what the project uses that the team did not make.
+
+## Licence
+Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. The project is under the
+GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-17:** Added the GPL v3 licence and the list of third-party resources.
 - **2026-12-17:** Added a summary of the competition rules; the main menu shows the full title.
 - **2026-12-17:** Added a second main phase after battle.
 - **2026-12-16:** Duel board: you choose the zone, all zones are the same size, Guard cards lie sideways
