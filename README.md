@@ -21,6 +21,7 @@ night since is a card duel that has to be won.
 - **Day:** WASD or arrows to walk, `E` to use things, `Esc` for the menu.
 - **Duel:** click a card, then use the buttons. When asked, click a glowing zone to choose where it goes.
   Click one of your creatures to change its stance or to attack with it.
+  A turn runs Main phase 1, Battle, Main phase 2, with one summon across both main phases.
 
 ## Current state
 Playable from the main menu to the credits, with placeholder story and art and no sound. It has not
@@ -36,6 +37,7 @@ Still to do: story, music and sound effects, final art, playtesting, and reading
 - `AI_USAGE.md`: every use of AI.
 
 ## Change log
+- **2026-12-17:** Added a second main phase after battle.
 - **2026-12-16:** Duel board: you choose the zone, all zones are the same size, Guard cards lie sideways
   and the direct attack button sits above the card.
 - **2026-12-16:** Added `AGENTS.md` and expanded this README.
