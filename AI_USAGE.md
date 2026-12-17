@@ -30,6 +30,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-17 | Duel engine, enemy AI, duel screen, tutorial hints, duel tests, `Docs/DuelRules.md` | Added the second main phase after battle, with tests | Asked for it |
 | 2026-12-17 | `Docs/CompetitionRules.md`, main menu title, Jira | Summarised the Bulgarian competition rules in English, added tasks from them and showed the full title | Gave the rules PDF and the title; playtested the duels |
 | 2026-12-17 | `LICENSE`, `Docs/third-party-resources.md` | Added the GPL v3 text and listed the external resources and their licences | Asked for the licence and the list |
+| 2026-12-17 | `Docs/DuelRules.md`, `Docs/CompetitionRules.md` | Re-measured the difficulty with AI-against-AI games and recorded it | Asked for it; confirmed the registration with the teacher |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

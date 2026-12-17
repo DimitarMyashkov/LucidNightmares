@@ -167,6 +167,28 @@ These were not spelled out in the approved rules, so Claude picked an answer whi
 3. Drawing from an empty deck is an **instant loss**.
 4. The player does **not** choose which trap fires; the leftmost ready one does.
 
+## Measured difficulty (2026-12-17)
+
+The AI played the player's side with the starter deck, without tarot cards, 200 games against each
+opponent. People should do better than the AI. The second main phase changed only the Wanderers, from 70%
+to 71%.
+
+| Duel | AI player wins | Average turns |
+|---|---|---|
+| Prologue: the rival (tutorial) | 96% | 14 |
+| Limbo: a fiend | 43% | 11 |
+| Limbo: a wanderer | 71% | 22 |
+| Limbo: a lost soul | 30% | 14 |
+| Greed: a hoarder | 50% | 11 |
+| Greed: a collector | 22% | 12 |
+| Greed: a greedy soul | 57% | 12 |
+| Devil, against creatures | 62% | 18 |
+| Devil, against spells | 81% | 14 |
+| Devil, against traps | 61% | 12 |
+
+The collector is the hardest duel, harder than the soul that follows it. Playtests with people will show
+whether that is a problem.
+
 ## Change log
 
 - 2026-12-16: draft 1 written by Claude from the team's game concept.

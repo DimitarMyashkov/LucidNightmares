@@ -83,6 +83,8 @@ At the national round the IT test is 50% of the final result and the project the
 
 ## To ask the supervising teacher
 
-- Was our project registered in time, and if not, can it still be?
+Dimitar confirmed the registration and asked these questions on 2026-12-17. The answers to the two below
+are not written down yet.
+
 - May the game itself be in English? Registration must be in Bulgarian; the rules do not say about the product.
 - How should appendix 4's "the code is my own work" be filled in when AI wrote code?
