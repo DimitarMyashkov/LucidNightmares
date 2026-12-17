@@ -44,6 +44,7 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-17:** Recorded the measured difficulty of every duel and the confirmed registration.
 - **2026-12-17:** Added the GPL v3 licence and the list of third-party resources.
 - **2026-12-17:** Added a summary of the competition rules; the main menu shows the full title.
 - **2026-12-17:** Added a second main phase after battle.
