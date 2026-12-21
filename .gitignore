@@ -136,3 +136,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Competition documentation: filled-in personal details and the built files
+/Docs/noit/personal.local.md
+/Docs/noit/build/

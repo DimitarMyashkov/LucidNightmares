@@ -37,7 +37,8 @@ game and walks every day scene.
 
 ## More documentation
 - `Docs/CompetitionRules.md`: deadlines and what must be handed in.
-- `Docs/Documentation.md`: how it is built (competition draft).
+- `Docs/noit/`: the competition documentation, in Bulgarian. `python3 Docs/noit/build.py` makes the PDF
+  (needs LibreOffice).
 - `Docs/DuelRules.md`: duel, circle and tarot rules.
 - `Docs/WritingDialogue.md`: how to write the story.
 - `Docs/PlaytestChecklist.md`
