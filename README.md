@@ -15,7 +15,8 @@ night since is a card duel that has to be won.
 - **Acts:** Prologue (with a tutorial), Limbo, Greed and a final duel against the Devil.
 - **Day:** walk around, look at things, talk, and change your deck at the card desk.
 - **Night:** card duels. Losing restarts the night.
-- **Between acts:** choose one of three tarot cards; it helps and hurts you for the rest of the game.
+- **Between acts:** take one of three tarot cards, or upgrade one you already carry. Cards help and hurt
+  you for the rest of the game.
 - **Saving:** automatic. The save file is checked for changes and the last good copy is kept.
 
 ## Controls
@@ -50,6 +51,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-21:** After an act you can upgrade a tarot card instead of taking a new one. Tests: 94 EditMode
+  and 18 PlayMode passed.
 - **2026-12-21:** Drafted the competition documentation in Bulgarian (`Docs/noit/`), replacing the English
   draft. Names and personal details are still to be filled in.
 - **2026-12-21:** You now choose a tarot card from three, five cards have new disadvantages, save files are
