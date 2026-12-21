@@ -23,7 +23,9 @@ namespace LucidNightmares.Game
         private void ShowMain()
         {
             _panel.Clear();
-            if (GameSession.CanContinue) UiKit.Button(_panel, "Continue", () => GameSession.Continue()).name = "continue";
+            var canContinue = GameSession.CanContinue;
+            if (SaveSystem.Problem != null) UiKit.Text(_panel, SaveSystem.Problem, "note").name = "save-problem";
+            if (canContinue) UiKit.Button(_panel, "Continue", () => GameSession.Continue()).name = "continue";
             UiKit.Button(_panel, "New game", NewGame).name = "new-game";
             UiKit.Button(_panel, "Settings", () =>
             {

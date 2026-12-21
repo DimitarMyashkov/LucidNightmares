@@ -33,6 +33,7 @@ namespace LucidNightmares.Game
                 case DuelEventType.CreatureDestroyed: return $"{card} is destroyed.";
                 case DuelEventType.ReturnedToHand: return $"{card} returns to hand.";
                 case DuelEventType.CardDiscarded: return $"{who} discard{s} {card}.";
+                case DuelEventType.CardLost: return $"{who} lose{s} {card} from the top of the deck.";
                 default: return null;
             }
         }

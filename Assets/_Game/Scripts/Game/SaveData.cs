@@ -27,7 +27,9 @@ namespace LucidNightmares.Game
         public List<CardCount> collection = new List<CardCount>();
         public List<CardCount> deck = new List<CardCount>();
         public List<string> tarot = new List<string>();
-        /// <summary>The tarot card on screen, so reloading cannot draw a different one.</summary>
+        /// <summary>The cards laid out to choose from, so reloading cannot deal different ones.</summary>
+        public List<string> offeredTarot = new List<string>();
+        /// <summary>The card just chosen, still on screen.</summary>
         public string drawnTarot = "";
         public Playstyle playstyle = new Playstyle();
         /// <summary>Ink's variables and visit counts: these are the story flags.</summary>

@@ -75,6 +75,8 @@ namespace LucidNightmares.Duel
             ActivePlayer = playerIndex;
             TurnNumber++;
             Active.HasSummoned = false;
+            Active.SpellsPlayedThisTurn = 0;
+            Active.AttacksThisTurn = 0;
             foreach (var creature in Active.CreaturesOnBoard)
             {
                 creature.HasAttacked = false;

@@ -34,14 +34,14 @@ namespace LucidNightmares.Duel
         public int CreatureGuardBonus = 0;
         /// <summary>This many fewer sacrifices are needed for each summon.</summary>
         public int SacrificeDiscount = 0;
-
-        /// <summary>Stops stacked rule changes from making a duel unplayable.</summary>
-        public void KeepPlayable()
-        {
-            StartingSanity = System.Math.Max(5, StartingSanity);
-            OpeningHand = System.Math.Max(1, OpeningHand);
-            HandLimit = System.Math.Max(2, HandLimit);
-        }
+        /// <summary>Spells and Lingering Spells that may be played in one turn.</summary>
+        public int SpellsPerTurn = int.MaxValue;
+        public int AttacksPerTurn = int.MaxValue;
+        public int LostCreatureZones = 0;
+        /// <summary>Cards taken from the top of the deck whenever one of your creatures is destroyed.</summary>
+        public int CardsLostPerDestroyedCreature = 0;
+        /// <summary>False stops the duelist from choosing Guard stance. Card effects can still force it.</summary>
+        public bool CanChooseGuard = true;
     }
 
     public class DuelistSetup

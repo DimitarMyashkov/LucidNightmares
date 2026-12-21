@@ -200,6 +200,8 @@ namespace LucidNightmares.Tests
         {
             yield return null;
             Ui.Press("draw");
+            yield return Picture("tarot-offer");
+            Ui.Press("choose-0");
             yield return Picture("tarot");
             Ui.Press("continue");
             yield return null;

@@ -56,6 +56,8 @@ namespace LucidNightmares.Duel
         public int Sanity;
         public bool HasSummoned;
         public bool DeckedOut;
+        public int SpellsPlayedThisTurn;
+        public int AttacksThisTurn;
 
         /// <summary>The top of the deck is the end of the list.</summary>
         public readonly List<CardInstance> Deck = new List<CardInstance>();
@@ -70,12 +72,14 @@ namespace LucidNightmares.Duel
             Index = index;
             Rules = rules;
             Sanity = rules.StartingSanity;
-            Creatures = new Creature[shared.CreatureZones];
+            Creatures = new Creature[shared.CreatureZones - rules.LostCreatureZones];
             SpellTraps = new CardInstance[shared.SpellTrapZones];
         }
 
         public IEnumerable<Creature> CreaturesOnBoard => Creatures.Where(c => c != null);
         public bool HasFreeCreatureZone => Creatures.Any(c => c == null);
         public bool HasFreeSpellTrapZone => SpellTraps.Any(c => c == null);
+        public bool CanPlaySpell => SpellsPlayedThisTurn < Rules.SpellsPerTurn;
+        public bool CanStillAttack => AttacksThisTurn < Rules.AttacksPerTurn;
     }
 }

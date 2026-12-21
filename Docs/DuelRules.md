@@ -110,7 +110,8 @@ Creature effect timings:
 ## 9. Rule changes (circles and tarot)
 
 All numbers above live in one rules settings object, so a circle or a tarot card can change them.
-**The rules in this section were proposed by Claude while coding and have not been approved yet.**
+Claude proposed these rules. Dimitar approved the circle rules and these tarot cards on 2026-12-21.
+The Devil's decks are not approved yet.
 
 ### Circles (apply to both duelists)
 
@@ -122,18 +123,22 @@ All numbers above live in one rules settings object, so a circle or a tarot card
 
 ### Tarot (apply to the player, and add up)
 
-One card is drawn at random after the Prologue, Limbo and Greed. A card is never drawn twice.
+After the Prologue, Limbo and Greed the player is offered **three** random cards and **chooses one**.
+A card already held is never offered again; the two passed over can come back.
 
 | Card | Meaning used | Boon | Curse |
 |---|---|---|---|
-| The Magician | Skill and resources, paid for with effort | Start with 1 more card | Start with 4 less Sanity |
+| The Magician | Every trick takes effort | Start with 1 more card | Only 1 spell each turn |
 | Strength | Courage that forgets to be careful | Creatures +1 Attack | Creatures -1 Guard |
-| The Hermit | Withdrawal: safe, but with less to work with | Creatures +2 Guard | Start with 1 card fewer |
-| Death | An ending that makes room for something new | 1 sacrifice fewer | Start with 5 less Sanity |
-| The Tower | Sudden collapse, for you and for them | Traps work twice | Start with 5 less Sanity |
-| The Sun | Warmth and confidence that drop their guard | Start with 5 more Sanity | Hand limit 2 lower |
+| The Hermit | The hermit acts alone | Creatures +2 Guard | Only 1 of your creatures can attack each turn |
+| Death | Every ending takes something with it | 1 sacrifice fewer | When your creature is destroyed, lose the top 3 cards of your deck |
+| The Tower | The tower loses a floor | Traps work twice | Only 2 creature zones |
+| The Sun | Overconfidence drops your guard | Start with 5 more Sanity | You cannot choose Guard stance |
 
-Stacked cards never push you below 5 Sanity, 1 card in the opening hand or a hand limit of 2.
+- Lingering Spells count as spells. Setting a trap does not.
+- Sacrificed creatures are not destroyed, so Death takes no card for them.
+- Cards lost from the deck stop when it is empty; only drawing from an empty deck loses.
+- With The Sun, a card effect can still force a creature into Guard, and you may turn it back.
 
 ### The Devil
 

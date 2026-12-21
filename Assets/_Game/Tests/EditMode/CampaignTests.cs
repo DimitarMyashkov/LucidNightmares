@@ -43,8 +43,7 @@ namespace LucidNightmares.Tests
                 Assert.AreEqual(act, progress.Data.act);
                 WinNight(progress);
                 Assert.AreEqual(Stage.Tarot, progress.Data.stage);
-                Assert.IsNotNull(progress.DrawTarot(random));
-                progress.FinishTarot();
+                PickTarot(progress, random);
                 Assert.AreEqual(Stage.Day, progress.Data.stage);
             }
 
@@ -54,17 +53,45 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(3, progress.Data.tarot.Count);
         }
 
+        /// <summary>Takes the first of the offered cards and moves on.</summary>
+        private static void PickTarot(CampaignProgress progress, System.Random random)
+        {
+            Assert.IsNotNull(progress.ChooseTarot(progress.OfferTarot(random)[0].Id));
+            progress.FinishTarot();
+        }
+
         [Test]
-        public void ReloadingDoesNotDrawADifferentTarotCard()
+        public void ReloadingDoesNotOfferDifferentTarotCards()
         {
             var progress = NewGame();
             WinNight(progress);
 
-            var first = progress.DrawTarot(new System.Random(1));
-            var again = progress.DrawTarot(new System.Random(99));
+            var first = progress.OfferTarot(new System.Random(1));
+            var again = progress.OfferTarot(new System.Random(99));
 
-            Assert.AreSame(first, again);
-            Assert.AreEqual(1, progress.Data.tarot.Count);
+            Assert.AreEqual(3, first.Count);
+            CollectionAssert.AreEqual(first, again);
+            Assert.AreEqual(0, progress.Data.tarot.Count, "Nothing is taken until one is chosen.");
+        }
+
+        [Test]
+        public void OnlyOneOfTheOfferedTarotCardsCanBeTaken()
+        {
+            var progress = NewGame();
+            WinNight(progress);
+            var offer = progress.OfferTarot(new System.Random(1));
+            var other = Tarot.All.First(t => !offer.Contains(t));
+
+            progress.FinishTarot();
+            Assert.AreEqual(Stage.Tarot, progress.Data.stage, "A card has to be chosen.");
+            Assert.IsNull(progress.ChooseTarot(other.Id), "It was not offered.");
+
+            Assert.AreSame(offer[1], progress.ChooseTarot(offer[1].Id));
+            Assert.IsNull(progress.ChooseTarot(offer[0].Id), "Only one.");
+            Assert.IsEmpty(progress.OfferTarot(new System.Random(2)));
+            CollectionAssert.AreEqual(new[] { offer[1].Id }, progress.Data.tarot);
+            progress.FinishTarot();
+            Assert.AreEqual(Stage.Day, progress.Data.stage);
         }
 
         [Test]
@@ -72,8 +99,7 @@ namespace LucidNightmares.Tests
         {
             var progress = NewGame();
             WinNight(progress);
-            progress.DrawTarot(new System.Random(1));
-            progress.FinishTarot();
+            PickTarot(progress, new System.Random(1));
             progress.BeginNight();
             progress.Win();
             Assert.AreEqual(1, progress.Data.encounter);
@@ -137,8 +163,7 @@ namespace LucidNightmares.Tests
             {
                 var progress = NewGame();
                 WinNight(progress);
-                progress.DrawTarot(new System.Random(4));
-                progress.FinishTarot();
+                PickTarot(progress, new System.Random(4));
                 progress.Data.items.Add("something");
                 progress.Data.playstyle.spells = 7;
                 progress.Data.inkState = "{\"x\":1}";
@@ -156,24 +181,106 @@ namespace LucidNightmares.Tests
             }
         }
 
-        [Test]
-        public void ADamagedSaveIsIgnored()
+        /// <summary>Runs a save test on its own empty folder.</summary>
+        private static void WithTemporarySave(System.Action test)
         {
             var previous = SaveSystem.PathOverride;
-            SaveSystem.PathOverride = Path.Combine(Path.GetTempPath(), $"lucid-test-{System.Guid.NewGuid()}.json");
+            var folder = Path.Combine(Path.GetTempPath(), $"lucid-test-{System.Guid.NewGuid()}");
+            SaveSystem.PathOverride = Path.Combine(folder, "save.json");
             try
             {
-                File.WriteAllText(SaveSystem.PathOverride, "not json {");
-                UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning,
-                    new System.Text.RegularExpressions.Regex("damaged"));
-                Assert.IsNull(SaveSystem.Load());
-                SaveSystem.Delete();
+                test();
             }
             finally
             {
                 SaveSystem.PathOverride = previous;
+                if (Directory.Exists(folder)) Directory.Delete(folder, true);
             }
         }
+
+        private static void ExpectWarning(string pattern) =>
+            UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning,
+                new System.Text.RegularExpressions.Regex(pattern));
+
+        private static void SaveWithSpells(int spells)
+        {
+            var progress = NewGame();
+            progress.Data.playstyle.spells = spells;
+            SaveSystem.Save(progress.Data);
+        }
+
+        private static void Edit(string path) =>
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"act\": 0", "\"act\": 2"));
+
+        [Test]
+        public void ADamagedSaveIsIgnored() => WithTemporarySave(() =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SaveSystem.FilePath));
+            File.WriteAllText(SaveSystem.FilePath, "not json {");
+            ExpectWarning("damaged");
+
+            Assert.IsNull(SaveSystem.Load());
+            Assert.IsNotNull(SaveSystem.Problem);
+        });
+
+        [Test]
+        public void AnEditedSaveIsRejected() => WithTemporarySave(() =>
+        {
+            SaveWithSpells(1);
+            var before = File.ReadAllText(SaveSystem.FilePath);
+            Edit(SaveSystem.FilePath);
+            Assert.AreNotEqual(before, File.ReadAllText(SaveSystem.FilePath), "The test changed nothing.");
+            ExpectWarning("damaged or changed");
+
+            Assert.IsNull(SaveSystem.Load());
+        });
+
+        [Test]
+        public void AnUnsignedSaveIsRejected() => WithTemporarySave(() =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SaveSystem.FilePath));
+            File.WriteAllText(SaveSystem.FilePath, UnityEngine.JsonUtility.ToJson(NewGame().Data, true));
+            ExpectWarning("damaged");
+
+            Assert.IsNull(SaveSystem.Load());
+        });
+
+        [Test]
+        public void TheBackupReplacesADamagedSave() => WithTemporarySave(() =>
+        {
+            SaveWithSpells(1);
+            SaveWithSpells(2);
+            Edit(SaveSystem.FilePath);
+            ExpectWarning("restored");
+
+            Assert.AreEqual(1, SaveSystem.Load().playstyle.spells);
+        });
+
+        [Test]
+        public void ADamagedSaveDoesNotOverwriteTheBackup() => WithTemporarySave(() =>
+        {
+            SaveWithSpells(1);
+            SaveWithSpells(2);
+            File.WriteAllText(SaveSystem.FilePath, "broken");
+            SaveWithSpells(3);
+            Assert.AreEqual(3, SaveSystem.Load().playstyle.spells);
+            Assert.IsNull(SaveSystem.Problem);
+
+            File.WriteAllText(SaveSystem.FilePath, "broken");
+            ExpectWarning("restored");
+            Assert.AreEqual(1, SaveSystem.Load().playstyle.spells);
+        });
+
+        [Test]
+        public void DeletingRemovesTheBackupToo() => WithTemporarySave(() =>
+        {
+            SaveWithSpells(1);
+            SaveWithSpells(2);
+            SaveSystem.Delete();
+
+            Assert.IsFalse(SaveSystem.Exists);
+            Assert.IsNull(SaveSystem.Load());
+        });
 
         [Test]
         public void ASaveWithAnImpossibleDeckIsRepaired()

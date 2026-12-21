@@ -19,6 +19,7 @@ namespace LucidNightmares.Duel
         CreatureDestroyed,
         ReturnedToHand,
         CardDiscarded,
+        CardLost,
         DuelEnded
     }
 

@@ -172,6 +172,18 @@ namespace LucidNightmares.Duel
             Raise(DuelEventType.CardDiscarded, player.Index, card);
         }
 
+        /// <summary>Moves cards from the deck straight to the discard pile. Only drawing can lose the duel.</summary>
+        private void LoseTopCards(Duelist player, int count)
+        {
+            for (var i = 0; i < count && player.Deck.Count > 0; i++)
+            {
+                var card = player.Deck[player.Deck.Count - 1];
+                player.Deck.RemoveAt(player.Deck.Count - 1);
+                player.Discard.Add(card);
+                Raise(DuelEventType.CardLost, player.Index, card);
+            }
+        }
+
         private void Flip(Creature creature)
         {
             creature.Stance = creature.Stance == Stance.Attack ? Stance.Guard : Stance.Attack;
@@ -192,6 +204,7 @@ namespace LucidNightmares.Duel
             Remove(creature);
             Players[creature.Owner].Discard.Add(creature.Source);
             Raise(DuelEventType.CreatureDestroyed, creature.Owner, creature.Source);
+            LoseTopCards(Players[creature.Owner], Players[creature.Owner].Rules.CardsLostPerDestroyedCreature);
             QueueEffects(creature.Source, creature.Owner, EffectTiming.OnDestroyed, 0, 0);
         }
     }

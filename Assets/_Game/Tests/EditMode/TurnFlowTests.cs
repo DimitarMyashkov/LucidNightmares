@@ -119,5 +119,33 @@ namespace LucidNightmares.Tests
             duel.Pass();
             Assert.AreEqual(2, duel.AttackOf(creature));
         }
+
+        [Test]
+        public void HintsExplainHowABattleIsDecided()
+        {
+            var mine = TestCards.Creature(3, 3);
+            var theirs = TestCards.Creature(2, 4);
+            var duel = TestCards.Duel(new[] { mine }, new[] { theirs });
+            duel.Summon(mine);
+            duel.Pass();
+            var blocker = duel.Summon(theirs, Stance.Guard);
+            duel.Pass();
+            duel.Apply(DuelAction.EnterBattle());
+
+            StringAssert.Contains("Guard", TutorialHints.For(duel, 0, null, false));
+            Assert.AreEqual(Stance.Guard, blocker.Stance);
+        }
+
+        [Test]
+        public void HintsSayWhyACreatureCannotBeSummoned()
+        {
+            var big = TestCards.Creature(5, 5, 6);
+            var small = TestCards.Creature(1, 1);
+            var duel = TestCards.Duel(new[] { big, small });
+
+            StringAssert.Contains("sacrifice 2 creatures", TutorialHints.For(duel, 0, big, false));
+            duel.Summon(small);
+            StringAssert.Contains("already summoned", TutorialHints.For(duel, 0, big, false));
+        }
     }
 }

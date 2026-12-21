@@ -12,8 +12,15 @@ Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
 .title { font-size: 92px; -unity-font-style: bold; color: rgb(240, 222, 140); margin-bottom: 48px; }
 .heading { font-size: 40px; -unity-font-style: bold; margin-bottom: 18px; -unity-text-align: middle-center; }
 .note { font-size: 22px; color: rgb(170, 160, 200); margin: 8px; -unity-text-align: middle-center; max-width: 900px; }
-.boon { font-size: 28px; color: rgb(140, 230, 150); margin: 6px; }
-.curse { font-size: 28px; color: rgb(255, 130, 130); margin: 6px; }
+.boon { font-size: 28px; color: rgb(140, 230, 150); margin: 6px; -unity-text-align: middle-center; }
+.curse { font-size: 28px; color: rgb(255, 130, 130); margin: 6px; -unity-text-align: middle-center; }
+.tarot-offer { flex-direction: row; justify-content: center; align-items: stretch; }
+.tarot-choice {
+    width: 480px; align-items: center; justify-content: space-between; margin: 12px; padding: 16px;
+    border-radius: 10px; border-width: 2px; border-color: rgb(150, 120, 200); background-color: rgb(30, 22, 48);
+}
+.tarot-choice .button { min-width: 260px; }
+.tarot-name { font-size: 34px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .tarot-art { width: 260px; height: 260px; margin: 12px; -unity-background-scale-mode: scale-to-fit; }
 .credits { font-size: 28px; -unity-text-align: middle-center; margin-bottom: 30px; max-width: 1200px; }
 

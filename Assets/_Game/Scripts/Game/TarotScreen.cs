@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace LucidNightmares.Game
 {
-    /// <summary>Between two acts the player draws a tarot card.</summary>
+    /// <summary>Between two acts the player draws three tarot cards and keeps one.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class TarotScreen : MonoBehaviour
     {
@@ -23,24 +23,26 @@ namespace LucidNightmares.Game
             var root = UiKit.Root(GetComponent<UIDocument>(), styles);
             _panel = UiKit.Box(root, "menu");
 
-            if (GameSession.Active && !string.IsNullOrEmpty(GameSession.Progress.Data.drawnTarot)) Draw();
+            var data = GameSession.Active ? GameSession.Progress.Data : null;
+            if (data != null && !string.IsNullOrEmpty(data.drawnTarot)) ShowChosen(Tarot.Find(data.drawnTarot));
+            else if (data != null && data.offeredTarot.Count > 0) Draw();
             else ShowDeck();
         }
 
         private void ShowDeck()
         {
             _panel.Clear();
-            UiKit.Text(_panel, "A card waits for you.", "heading");
-            var back = UiKit.Box(_panel, "tarot-art");
-            back.style.backgroundImage = new StyleBackground(cardBack);
+            UiKit.Text(_panel, "Three cards wait for you.", "heading");
+            Picture(_panel, cardBack);
             UiKit.Button(_panel, "Draw", Draw).name = "draw";
         }
 
+        /// <summary>Lays out the cards to choose from.</summary>
         public void Draw()
         {
             if (!GameSession.Active) return;
-            var card = GameSession.Progress.DrawTarot(new System.Random(Environment.TickCount));
-            if (card == null)
+            var offer = GameSession.Progress.OfferTarot(new System.Random(Environment.TickCount));
+            if (offer.Count == 0)
             {
                 Continue();
                 return;
@@ -49,17 +51,60 @@ namespace LucidNightmares.Game
             AudioManager.Play(Sfx.Tarot);
 
             _panel.Clear();
-            UiKit.Text(_panel, card.Name, "heading");
-            var picture = art.Find(p => p.id == card.Id);
-            if (picture != null) UiKit.Box(_panel, "tarot-art").style.backgroundImage = new StyleBackground(picture.sprite);
-            UiKit.Text(_panel, card.Meaning, "note");
-            UiKit.Text(_panel, card.Boon, "boon");
-            UiKit.Text(_panel, card.Curse, "curse");
+            UiKit.Text(_panel, "Choose one card.", "heading");
+            var row = UiKit.Box(_panel, "tarot-offer");
+            for (var i = 0; i < offer.Count; i++)
+            {
+                var card = offer[i];
+                var column = UiKit.Box(row, "tarot-choice");
+                UiKit.Text(column, card.Name, "tarot-name");
+                Picture(column, Art(card));
+                Describe(column, card);
+                UiKit.Button(column, "Choose", () => Choose(card.Id)).name = $"choose-{i}";
+            }
+            ListHeld(_panel, "");
+        }
 
-            var others = GameSession.Progress.Data.tarot.Where(id => id != card.Id)
-                .Select(id => Tarot.Find(id).Name).ToList();
-            if (others.Count > 0) UiKit.Text(_panel, "You also carry: " + string.Join(", ", others), "note");
+        public void Choose(string id)
+        {
+            if (!GameSession.Active) return;
+            var card = GameSession.Progress.ChooseTarot(id);
+            if (card == null) return;
+            GameSession.Save();
+            AudioManager.Play(Sfx.Tarot);
+            ShowChosen(card);
+        }
+
+        private void ShowChosen(Tarot card)
+        {
+            _panel.Clear();
+            UiKit.Text(_panel, card.Name, "heading");
+            Picture(_panel, Art(card));
+            Describe(_panel, card);
+            ListHeld(_panel, card.Id);
             UiKit.Button(_panel, "Continue", Continue).name = "continue";
+        }
+
+        private Sprite Art(Tarot card) => art.Find(p => p.id == card.Id)?.sprite;
+
+        private static void Picture(VisualElement parent, Sprite sprite)
+        {
+            var picture = UiKit.Box(parent, "tarot-art");
+            if (sprite != null) picture.style.backgroundImage = new StyleBackground(sprite);
+        }
+
+        private static void Describe(VisualElement parent, Tarot card)
+        {
+            UiKit.Text(parent, card.Meaning, "note");
+            UiKit.Text(parent, card.Boon, "boon");
+            UiKit.Text(parent, card.Curse, "curse");
+        }
+
+        private static void ListHeld(VisualElement parent, string except)
+        {
+            var others = GameSession.Progress.Data.tarot.Where(id => id != except)
+                .Select(id => Tarot.Find(id).Name).ToList();
+            if (others.Count > 0) UiKit.Text(parent, "You also carry: " + string.Join(", ", others), "note");
         }
 
         public void Continue()

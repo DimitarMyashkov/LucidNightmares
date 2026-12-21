@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LucidNightmares.Duel;
 
 namespace LucidNightmares.Game
@@ -57,7 +58,6 @@ namespace LucidNightmares.Game
             var rules = new DuelistRules();
             CircleRules.Apply(Act.circle, rules);
             foreach (var id in Data.tarot) Tarot.Find(id)?.Apply(rules);
-            rules.KeepPlayable();
             return rules;
         }
 
@@ -65,7 +65,6 @@ namespace LucidNightmares.Game
         {
             var rules = new DuelistRules { StartingSanity = Encounter.opponentSanity };
             CircleRules.Apply(Act.circle, rules);
-            rules.KeepPlayable();
             return rules;
         }
 
@@ -97,21 +96,31 @@ namespace LucidNightmares.Game
             if (Data.stage == Stage.Night) Data.encounter = 0;
         }
 
-        public Tarot DrawTarot(Random random)
+        /// <summary>The cards to choose from. Empty outside the tarot stage or once a card is chosen.</summary>
+        public List<Tarot> OfferTarot(Random random)
         {
-            if (Data.stage != Stage.Tarot) return null;
-            if (!string.IsNullOrEmpty(Data.drawnTarot)) return Tarot.Find(Data.drawnTarot);
+            if (Data.stage != Stage.Tarot || !string.IsNullOrEmpty(Data.drawnTarot)) return new List<Tarot>();
+            if (Data.offeredTarot.Count == 0)
+                Data.offeredTarot = Tarot.Offer(Data.tarot, random).Select(t => t.Id).ToList();
+            return Data.offeredTarot.Select(Tarot.Find).ToList();
+        }
 
-            var drawn = Tarot.Draw(Data.tarot, random);
-            if (drawn == null) return null;
-            Data.tarot.Add(drawn.Id);
-            Data.drawnTarot = drawn.Id;
-            return drawn;
+        /// <returns>The chosen card, or null when it was not one of those offered.</returns>
+        public Tarot ChooseTarot(string id)
+        {
+            if (Data.stage != Stage.Tarot || !Data.offeredTarot.Contains(id)) return null;
+
+            Data.tarot.Add(id);
+            Data.drawnTarot = id;
+            Data.offeredTarot.Clear();
+            return Tarot.Find(id);
         }
 
         public void FinishTarot()
         {
             if (Data.stage != Stage.Tarot) return;
+            // A card has to be chosen first, unless there are none left.
+            if (string.IsNullOrEmpty(Data.drawnTarot) && Data.tarot.Count < Tarot.All.Count) return;
             Data.drawnTarot = "";
             NextAct();
         }
@@ -137,6 +146,7 @@ namespace LucidNightmares.Game
             Data.collection.RemoveAll(c => Campaign.Card(c.id) == null);
             Data.deck.RemoveAll(c => Campaign.Card(c.id) == null);
             Data.tarot.RemoveAll(id => Tarot.Find(id) == null);
+            Data.offeredTarot.RemoveAll(id => Tarot.Find(id) == null || Data.tarot.Contains(id));
 
             if (DeckValidator.Validate(PlayerDeck(), new DuelRules()).Count == 0) return;
             var fresh = NewSave(Campaign);

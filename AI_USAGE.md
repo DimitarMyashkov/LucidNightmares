@@ -31,6 +31,10 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-17 | `Docs/CompetitionRules.md`, main menu title, Jira | Summarised the Bulgarian competition rules in English, added tasks from them and showed the full title | Gave the rules PDF and the title; playtested the duels |
 | 2026-12-17 | `LICENSE`, `Docs/third-party-resources.md` | Added the GPL v3 text and listed the external resources and their licences | Asked for the licence and the list |
 | 2026-12-17 | `Docs/DuelRules.md`, `Docs/CompetitionRules.md` | Re-measured the difficulty with AI-against-AI games and recorded it | Asked for it; confirmed the registration with the teacher |
+| 2026-12-17 | `SaveSystem.cs`, main menu, tests | Signed the save file and added a backup copy, with tests | Asked for information protection |
+| 2026-12-17 | `TutorialHints.cs`, tests | Rewrote the first duel's hints so they explain battles and why a card cannot be summoned | Asked to check that the tutorial teaches the rules |
+| 2026-12-21 | `Tests/PlayMode/DayWalkTests.cs` | Wrote a test that walks every day scene to everything usable and to sleep | Asked to check the Limbo day |
+| 2026-12-21 | Tarot cards: rules, tarot screen, tests, `Docs/DuelRules.md` | Proposed five new disadvantages, wrote them and the choose-one-of-three draw, measured their effect | Asked for less repetitive disadvantages, approved them, asked for the three-card choice |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

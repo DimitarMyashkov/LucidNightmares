@@ -13,7 +13,6 @@ namespace LucidNightmares.Tests
         {
             var rules = new DuelistRules();
             foreach (var id in ids) Tarot.Find(id).Apply(rules);
-            rules.KeepPlayable();
             return rules;
         }
 
@@ -26,12 +25,23 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
-        public void MagicianGivesACardAndTakesSanity()
+        public void MagicianGivesACardAndAllowsOneSpellATurn()
         {
-            var duel = TestCards.Duel(firstRules: With("magician"));
-
+            var zap = Spell("zap", new CardEffect(EffectTiming.OnPlay, EffectKind.Damage, EffectTarget.Opponent, 1));
+            var song = Lingering("song");
+            var trap = Trap("snare", TrapTrigger.EnemyAttacks);
+            var duel = TestCards.Duel(new[] { zap, zap, song, trap }, firstRules: With("magician"));
             Assert.AreEqual(5, duel.Players[0].Hand.Count);
-            Assert.AreEqual(16, duel.Players[0].Sanity);
+
+            duel.Cast(zap);
+
+            var left = duel.LegalActions();
+            Assert.IsFalse(left.Any(a => a.Type == ActionType.CastSpell), "No second spell.");
+            var sets = left.Where(a => a.Type == ActionType.SetCard).Select(a => a.CardId).Distinct().ToList();
+            CollectionAssert.AreEqual(new[] { duel.InHand(trap).Id }, sets, "A trap is not a spell.");
+            duel.Pass();
+            duel.Pass();
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.CastSpell), "Again next turn.");
         }
 
         [Test]
@@ -50,36 +60,60 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
-        public void HermitRaisesGuardAndTakesACard()
+        public void HermitRaisesGuardAndAllowsOneAttackATurn()
         {
             var mine = Creature(2, 2);
-            var duel = TestCards.Duel(new[] { mine }, firstRules: With("hermit"));
+            var duel = TestCards.Duel(new[] { mine, mine }, firstRules: With("hermit"));
 
-            Assert.AreEqual(3, duel.Players[0].Hand.Count);
-            Assert.AreEqual(4, duel.GuardOf(duel.Summon(mine)));
+            var first = duel.Summon(mine);
+            Assert.AreEqual(4, duel.GuardOf(first));
+            duel.Pass();
+            duel.Pass();
+            var second = duel.Summon(mine);
+            duel.Attack(first);
+
+            Assert.IsFalse(second.HasAttacked);
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.Attack), "One attack only.");
+            duel.Apply(DuelAction.EndBattle());
+            duel.Pass();
+            duel.Pass();
+            duel.Apply(DuelAction.EnterBattle());
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.Attack), "Again next turn.");
         }
 
         [Test]
-        public void DeathSavesASacrificeAndTakesSanity()
+        public void DeathSavesASacrificeAndTakesThreeCardsWhenACreatureFalls()
         {
             var big = Creature(5, 5, level: 4);
-            var duel = TestCards.Duel(new[] { big }, firstRules: With("death"));
+            var weak = Creature(1, 1);
+            var strong = Creature(3, 3);
+            var duel = TestCards.Duel(new[] { weak, big }, new[] { strong }, With("death"));
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.Summon && a.CardId == duel.InHand(big).Id),
+                "Level 4 needs no sacrifice.");
 
-            Assert.AreEqual(15, duel.Players[0].Sanity);
-            duel.Summon(big);
+            var mine = duel.Summon(weak);
+            duel.Pass();
+            var theirs = duel.Summon(strong);
+            var deck = duel.Players[0].Deck.Count;
+            var theirDeck = duel.Players[1].Deck.Count;
+            duel.Attack(theirs, mine);
 
-            Assert.AreEqual(1, duel.Players[0].CreaturesOnBoard.Count());
+            Assert.AreEqual(deck - 3, duel.Players[0].Deck.Count);
+            Assert.AreEqual(4, duel.Players[0].Discard.Count, "The creature and the lost cards.");
+            Assert.AreEqual(theirDeck, duel.Players[1].Deck.Count);
+            Assert.IsTrue(duel.Log.Any(e => e.Type == DuelEventType.CardLost && e.Player == 0));
         }
 
         [Test]
-        public void TowerDoublesTrapsAndTakesSanity()
+        public void TowerDoublesTrapsAndTakesACreatureZone()
         {
             var trap = Trap("sting", TrapTrigger.EnemySummons,
                 new CardEffect(EffectTiming.OnPlay, EffectKind.Damage, EffectTarget.Opponent, 2));
             var bait = Creature(1, 1);
             var duel = TestCards.Duel(new[] { trap }, new[] { bait }, With("tower"));
 
-            Assert.AreEqual(15, duel.Players[0].Sanity);
+            Assert.AreEqual(2, duel.Players[0].Creatures.Length);
+            Assert.AreEqual(3, duel.Players[1].Creatures.Length);
             duel.Set(trap);
             duel.Pass();
             duel.Summon(bait);
@@ -88,35 +122,53 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
-        public void SunGivesSanityAndShrinksTheHandLimit()
+        public void SunGivesSanityAndForbidsGuardStance()
         {
-            var duel = TestCards.Duel(firstRules: With("sun"));
-
+            var mine = Creature(2, 2);
+            var duel = TestCards.Duel(new[] { mine }, firstRules: With("sun"));
             Assert.AreEqual(25, duel.Players[0].Sanity);
+            Assert.IsTrue(duel.LegalActions().Where(a => a.Type == ActionType.Summon)
+                .All(a => a.Stance == Stance.Attack));
+
+            var creature = duel.Summon(mine);
+            duel.Pass();
+            duel.Pass();
+
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.ChangeStance));
+            creature.Stance = Stance.Guard;
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.ChangeStance),
+                "A creature forced into Guard can still get up.");
+        }
+
+        [Test]
+        public void AllCardsTogetherStillLetADuelBePlayed()
+        {
+            var rules = With(Tarot.All.Select(t => t.Id).ToArray());
+            CircleRules.Apply(Circle.Greed, rules);
+            var mine = Creature(2, 2);
+            var duel = TestCards.Duel(new[] { mine }, firstRules: rules);
+
+            duel.Summon(mine);
+
+            Assert.AreEqual(1, duel.Players[0].CreaturesOnBoard.Count());
             Assert.AreEqual(4, duel.Players[0].Rules.HandLimit);
         }
 
         [Test]
-        public void StackedCardsNeverMakeADuelUnplayable()
+        public void ThreeDifferentCardsAreOfferedAndNeverOnesAlreadyHeld()
         {
-            var rules = With(Tarot.All.Select(t => t.Id).ToArray());
-            CircleRules.Apply(Circle.Greed, rules);
-            rules.KeepPlayable();
-
-            Assert.GreaterOrEqual(rules.StartingSanity, 5);
-            Assert.GreaterOrEqual(rules.HandLimit, 2);
-            Assert.GreaterOrEqual(rules.OpeningHand, 1);
-        }
-
-        [Test]
-        public void ACardIsNeverDrawnTwice()
-        {
-            var held = new List<string>();
             var random = new System.Random(3);
-            for (var i = 0; i < 6; i++) held.Add(Tarot.Draw(held, random).Id);
+            var held = new List<string> { "death", "sun" };
+            for (var i = 0; i < 50; i++)
+            {
+                var offer = Tarot.Offer(held, random).Select(t => t.Id).ToList();
+                Assert.AreEqual(3, offer.Distinct().Count());
+                Assert.IsFalse(offer.Intersect(held).Any());
+            }
 
-            Assert.AreEqual(6, held.Distinct().Count());
-            Assert.IsNull(Tarot.Draw(held, random));
+            held.AddRange(new[] { "tower", "hermit" });
+            Assert.AreEqual(2, Tarot.Offer(held, random).Count);
+            Assert.AreEqual(0, Tarot.Offer(Tarot.All.Select(t => t.Id).ToList(), random).Count);
         }
 
         [Test]

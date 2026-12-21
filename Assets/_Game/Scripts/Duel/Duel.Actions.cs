@@ -42,9 +42,10 @@ namespace LucidNightmares.Duel
                         AddSummons(actions, card);
                         break;
                     case CardType.Spell:
-                        AddSpell(actions, card);
+                        if (Active.CanPlaySpell) AddSpell(actions, card);
                         break;
                     default:
+                        if (card.Card.Type == CardType.LingeringSpell && !Active.CanPlaySpell) break;
                         for (var zone = 0; zone < Active.SpellTraps.Length; zone++)
                             if (Active.SpellTraps[zone] == null) actions.Add(DuelAction.SetCard(card.Id, zone));
                         break;
@@ -53,11 +54,12 @@ namespace LucidNightmares.Duel
 
             foreach (var creature in Active.CreaturesOnBoard)
             {
-                if (!creature.StanceChanged && !creature.HasAttacked && creature.SummonedTurn != TurnNumber)
+                if (!creature.StanceChanged && !creature.HasAttacked && creature.SummonedTurn != TurnNumber &&
+                    (creature.Stance == Stance.Guard || Active.Rules.CanChooseGuard))
                     actions.Add(DuelAction.ChangeStance(creature.Id));
             }
 
-            if (Phase == DuelPhase.Main && CanAttackThisTurn && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
+            if (Phase == DuelPhase.Main && CanAttackThisTurn && Active.CanStillAttack && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
                 actions.Add(DuelAction.EnterBattle());
 
             actions.Add(DuelAction.EndTurn());
@@ -84,7 +86,10 @@ namespace LucidNightmares.Duel
 
                 foreach (var target in targets)
                 {
-                    foreach (var stance in new[] { Stance.Attack, Stance.Guard })
+                    var stances = Active.Rules.CanChooseGuard
+                        ? new[] { Stance.Attack, Stance.Guard }
+                        : new[] { Stance.Attack };
+                    foreach (var stance in stances)
                         actions.AddRange(zones.Select(zone =>
                             DuelAction.Summon(card.Id, stance, sacrifices, target, zone)));
                 }
@@ -115,7 +120,7 @@ namespace LucidNightmares.Duel
 
         private void AddAttacks(List<DuelAction> actions)
         {
-            if (!CanAttackThisTurn) return;
+            if (!CanAttackThisTurn || !Active.CanStillAttack) return;
 
             var defenders = Waiting.CreaturesOnBoard.ToList();
             foreach (var attacker in Active.CreaturesOnBoard)
@@ -219,6 +224,7 @@ namespace LucidNightmares.Duel
             var card = player.Hand.First(c => c.Id == action.CardId);
             player.Hand.Remove(card);
             player.Discard.Add(card);
+            player.SpellsPlayedThisTurn++;
             Raise(DuelEventType.SpellCast, player.Index, card, action.TargetId);
 
             QueueEffects(card, player.Index, EffectTiming.OnPlay, action.TargetId, 0);
@@ -237,7 +243,10 @@ namespace LucidNightmares.Duel
 
             // A Lingering Spell is played face up, so it counts as playing a spell. Setting a trap does not.
             if (card.Card.Type == CardType.LingeringSpell)
+            {
+                player.SpellsPlayedThisTurn++;
                 _queue.Enqueue(() => FireTrap(Players[1 - player.Index], TrapTrigger.EnemyPlaysSpell, 0));
+            }
             Resolve();
         }
 
@@ -245,6 +254,7 @@ namespace LucidNightmares.Duel
         {
             var attacker = FindCreature(action.CardId);
             attacker.HasAttacked = true;
+            Active.AttacksThisTurn++;
             var attackerId = attacker.Id;
             var targetId = action.TargetId;
             var attackingPlayer = ActivePlayer;
