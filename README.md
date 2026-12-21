@@ -50,6 +50,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-21:** Drafted the competition documentation in Bulgarian (`Docs/noit/`), replacing the English
+  draft. Names and personal details are still to be filled in.
 - **2026-12-21:** You now choose a tarot card from three, five cards have new disadvantages, save files are
   protected and the first duel's hints explain more. Tests: 91 EditMode and 18 PlayMode passed.
 - **2026-12-17:** Recorded the measured difficulty of every duel and the confirmed registration.
