@@ -15,7 +15,8 @@ night since is a card duel that has to be won.
 - **Acts:** Prologue (with a tutorial), Limbo, Greed and a final duel against the Devil.
 - **Day:** walk around, look at things, talk, and change your deck at the card desk.
 - **Night:** card duels. Losing restarts the night.
-- **Between acts:** a tarot card that helps and hurts you.
+- **Between acts:** choose one of three tarot cards; it helps and hurts you for the rest of the game.
+- **Saving:** automatic. The save file is checked for changes and the last good copy is kept.
 
 ## Controls
 - **Day:** WASD or arrows to walk, `E` to use things, `Esc` for the menu.
@@ -29,6 +30,10 @@ been playtested by the team; the rest has not.
 
 Still to do: story, music and sound effects, final art, more playtesting, and what the competition
 requires (see `Docs/CompetitionRules.md`).
+
+## Tests
+Window > General > Test Runner. EditMode covers the rules, cards and saving; PlayMode plays the whole
+game and walks every day scene.
 
 ## More documentation
 - `Docs/CompetitionRules.md`: deadlines and what must be handed in.
@@ -44,6 +49,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-21:** You now choose a tarot card from three, five cards have new disadvantages, save files are
+  protected and the first duel's hints explain more. Tests: 91 EditMode and 18 PlayMode passed.
 - **2026-12-17:** Recorded the measured difficulty of every duel and the confirmed registration.
 - **2026-12-17:** Added the GPL v3 licence and the list of third-party resources.
 - **2026-12-17:** Added a summary of the competition rules; the main menu shows the full title.
