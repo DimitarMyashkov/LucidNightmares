@@ -94,6 +94,54 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(Stage.Day, progress.Data.stage);
         }
 
+        /// <summary>A game with one card held, standing at the pick after the next act.</summary>
+        private CampaignProgress AtSecondPick()
+        {
+            var progress = NewGame();
+            WinNight(progress);
+            PickTarot(progress, new System.Random(1));
+            WinNight(progress);
+            Assert.AreEqual(Stage.Tarot, progress.Data.stage);
+            return progress;
+        }
+
+        [Test]
+        public void AHeldTarotCardCanBeUpgradedInsteadOfTakingANewOne()
+        {
+            var progress = AtSecondPick();
+            var held = progress.Data.tarot[0];
+            var offer = progress.OfferTarot(new System.Random(2));
+            CollectionAssert.AreEqual(new[] { held }, progress.UpgradeableTarot().Select(t => t.Id));
+
+            Assert.AreEqual(held, progress.UpgradeTarot(held).Id);
+
+            Assert.IsNull(progress.ChooseTarot(offer[0].Id), "Upgrading was the pick.");
+            Assert.IsEmpty(progress.UpgradeableTarot(), "A card is upgraded only once.");
+            CollectionAssert.AreEqual(new[] { held }, progress.Data.tarot);
+            CollectionAssert.AreEqual(new[] { held }, progress.Data.upgradedTarot);
+            var upgraded = new DuelistRules();
+            CircleRules.Apply(progress.Act.circle, upgraded);
+            Tarot.Find(held).Apply(upgraded, true);
+            var fields = typeof(DuelistRules).GetFields();
+            CollectionAssert.AreEqual(fields.Select(f => f.GetValue(upgraded)),
+                fields.Select(f => f.GetValue(progress.PlayerRules())), "The duel uses the upgraded card.");
+            progress.FinishTarot();
+            Assert.AreEqual(Stage.Day, progress.Data.stage);
+        }
+
+        [Test]
+        public void OnlyAHeldCardCanBeUpgradedAndNotAfterTakingANewOne()
+        {
+            var progress = AtSecondPick();
+            var held = progress.Data.tarot[0];
+            var offer = progress.OfferTarot(new System.Random(2));
+
+            Assert.IsNull(progress.UpgradeTarot(offer[0].Id), "It is not held yet.");
+            progress.ChooseTarot(offer[0].Id);
+            Assert.IsNull(progress.UpgradeTarot(held), "A new card was the pick.");
+            Assert.IsEmpty(progress.Data.upgradedTarot);
+        }
+
         [Test]
         public void LosingStartsTheNightAgain()
         {

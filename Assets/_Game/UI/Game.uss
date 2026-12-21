@@ -20,6 +20,17 @@ Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
     border-radius: 10px; border-width: 2px; border-color: rgb(150, 120, 200); background-color: rgb(30, 22, 48);
 }
 .tarot-choice .button { min-width: 260px; }
+.tarot-upgrade {
+    width: 480px; align-items: center; margin: 4px 12px; padding: 8px 16px;
+    border-radius: 10px; border-width: 2px; border-color: rgb(240, 222, 140); background-color: rgb(30, 22, 48);
+}
+.tarot-upgrade .button { min-width: 260px; margin: 4px; }
+.tarot-upgrade .boon, .tarot-upgrade .curse { font-size: 22px; margin: 2px; }
+.tarot-upgrade .note { font-size: 18px; margin: 2px; }
+/* Room for the upgrade row under the new cards. */
+.tarot-choice .tarot-art { width: 170px; height: 170px; margin: 6px; }
+.tarot-choice .boon, .tarot-choice .curse { font-size: 23px; margin: 4px; }
+.tarot-choice .note { font-size: 19px; margin: 4px; }
 .tarot-name { font-size: 34px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .tarot-art { width: 260px; height: 260px; margin: 12px; -unity-background-scale-mode: scale-to-fit; }
 .credits { font-size: 28px; -unity-text-align: middle-center; margin-bottom: 30px; max-width: 1200px; }

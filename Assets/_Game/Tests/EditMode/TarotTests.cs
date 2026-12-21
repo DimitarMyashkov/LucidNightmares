@@ -141,6 +141,33 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
+        public void EveryUpgradeImprovesOneSideOfTheCard()
+        {
+            DuelistRules Upgraded(string id)
+            {
+                var rules = new DuelistRules();
+                Tarot.Find(id).Apply(rules, upgraded: true);
+                return rules;
+            }
+
+            Assert.AreEqual(5, Upgraded("magician").OpeningHand);
+            Assert.AreEqual(2, Upgraded("magician").SpellsPerTurn);
+            Assert.AreEqual(1, Upgraded("strength").CreatureAttackBonus);
+            Assert.AreEqual(0, Upgraded("strength").CreatureGuardBonus);
+            Assert.AreEqual(2, Upgraded("hermit").CreatureGuardBonus);
+            Assert.AreEqual(2, Upgraded("hermit").AttacksPerTurn);
+            Assert.AreEqual(2, Upgraded("death").SacrificeDiscount);
+            Assert.AreEqual(3, Upgraded("death").CardsLostPerDestroyedCreature);
+            Assert.AreEqual(2, Upgraded("tower").TrapActivations);
+            Assert.AreEqual(5, Upgraded("tower").OpeningHand);
+            Assert.AreEqual(1, Upgraded("tower").LostCreatureZones);
+            Assert.AreEqual(30, Upgraded("sun").StartingSanity);
+            Assert.IsFalse(Upgraded("sun").CanChooseGuard);
+            Assert.IsTrue(Tarot.All.All(t => (t.UpgradedBoon != t.Boon) != (t.UpgradedCurse != t.Curse)),
+                "Exactly one side changes.");
+        }
+
+        [Test]
         public void AllCardsTogetherStillLetADuelBePlayed()
         {
             var rules = With(Tarot.All.Select(t => t.Id).ToArray());

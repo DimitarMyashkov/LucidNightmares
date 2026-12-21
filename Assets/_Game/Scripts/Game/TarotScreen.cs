@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace LucidNightmares.Game
 {
-    /// <summary>Between two acts the player draws three tarot cards and keeps one.</summary>
+    /// <summary>Between two acts the player takes one of three tarot cards, or upgrades a held one.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class TarotScreen : MonoBehaviour
     {
@@ -50,8 +50,10 @@ namespace LucidNightmares.Game
             GameSession.Save();
             AudioManager.Play(Sfx.Tarot);
 
+            var upgrades = GameSession.Progress.UpgradeableTarot();
             _panel.Clear();
-            UiKit.Text(_panel, "Choose one card.", "heading");
+            UiKit.Text(_panel, upgrades.Count > 0 ? "Take a new card, or upgrade one you carry." : "Choose one card.",
+                "heading");
             var row = UiKit.Box(_panel, "tarot-offer");
             for (var i = 0; i < offer.Count; i++)
             {
@@ -59,10 +61,45 @@ namespace LucidNightmares.Game
                 var column = UiKit.Box(row, "tarot-choice");
                 UiKit.Text(column, card.Name, "tarot-name");
                 Picture(column, Art(card));
-                Describe(column, card);
-                UiKit.Button(column, "Choose", () => Choose(card.Id)).name = $"choose-{i}";
+                Describe(column, card, false);
+                UiKit.Button(column, "Take", () => Choose(card.Id)).name = $"choose-{i}";
             }
-            ListHeld(_panel, "");
+            if (upgrades.Count > 0) ShowUpgrades(upgrades);
+            ListUpgraded();
+        }
+
+        private void ShowUpgrades(List<Tarot> upgrades)
+        {
+            var row = UiKit.Box(_panel, "tarot-offer");
+            for (var i = 0; i < upgrades.Count; i++)
+            {
+                var card = upgrades[i];
+                var column = UiKit.Box(row, "tarot-upgrade");
+                UiKit.Text(column, card.Name, "tarot-name");
+                // Only one side changes: show what it says now above what it will say.
+                if (card.UpgradedBoon != card.Boon) UiKit.Text(column, $"Now: {card.Boon}", "note");
+                UiKit.Text(column, card.UpgradedBoon, "boon");
+                if (card.UpgradedCurse != card.Curse) UiKit.Text(column, $"Now: {card.Curse}", "note");
+                UiKit.Text(column, card.UpgradedCurse, "curse");
+                UiKit.Button(column, "Upgrade", () => Upgrade(card.Id)).name = $"upgrade-{i}";
+            }
+        }
+
+        /// <summary>Upgraded cards cannot be picked again, but the player should still see them.</summary>
+        private void ListUpgraded()
+        {
+            var names = GameSession.Progress.Data.upgradedTarot.Select(id => Tarot.Find(id).Name).ToList();
+            if (names.Count > 0) UiKit.Text(_panel, "Already upgraded: " + string.Join(", ", names), "note");
+        }
+
+        public void Upgrade(string id)
+        {
+            if (!GameSession.Active) return;
+            var card = GameSession.Progress.UpgradeTarot(id);
+            if (card == null) return;
+            GameSession.Save();
+            AudioManager.Play(Sfx.Tarot);
+            ShowChosen(card);
         }
 
         public void Choose(string id)
@@ -77,10 +114,11 @@ namespace LucidNightmares.Game
 
         private void ShowChosen(Tarot card)
         {
+            var upgraded = GameSession.Progress.Data.upgradedTarot.Contains(card.Id);
             _panel.Clear();
-            UiKit.Text(_panel, card.Name, "heading");
+            UiKit.Text(_panel, upgraded ? $"{card.Name} (upgraded)" : card.Name, "heading");
             Picture(_panel, Art(card));
-            Describe(_panel, card);
+            Describe(_panel, card, upgraded);
             ListHeld(_panel, card.Id);
             UiKit.Button(_panel, "Continue", Continue).name = "continue";
         }
@@ -93,11 +131,11 @@ namespace LucidNightmares.Game
             if (sprite != null) picture.style.backgroundImage = new StyleBackground(sprite);
         }
 
-        private static void Describe(VisualElement parent, Tarot card)
+        private static void Describe(VisualElement parent, Tarot card, bool upgraded)
         {
             UiKit.Text(parent, card.Meaning, "note");
-            UiKit.Text(parent, card.Boon, "boon");
-            UiKit.Text(parent, card.Curse, "curse");
+            UiKit.Text(parent, card.BoonText(upgraded), "boon");
+            UiKit.Text(parent, card.CurseText(upgraded), "curse");
         }
 
         private static void ListHeld(VisualElement parent, string except)

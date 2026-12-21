@@ -67,7 +67,9 @@ namespace LucidNightmares.Tests
             yield return null;
             Assert.IsNull(Ui.Find("continue"), "A finished game is not continued.");
             Assert.IsTrue(SaveSystem.Load().finished);
-            Assert.AreEqual(3, SaveSystem.Load().tarot.Count);
+            var finished = SaveSystem.Load();
+            Assert.AreEqual(3, finished.tarot.Count + finished.upgradedTarot.Count, "One pick after each act.");
+            Assert.IsNotEmpty(finished.upgradedTarot);
             Assert.IsTrue(_triedEditor && _triedContinue);
             Debug.Log($"The whole game was finished after {_duels} duels.");
         }
@@ -201,7 +203,13 @@ namespace LucidNightmares.Tests
             yield return null;
             Ui.Press("draw");
             yield return Picture("tarot-offer");
-            Ui.Press("choose-0");
+            // Take a card the first time, and upgrade it the second.
+            if (Ui.Find("upgrade-0") == null) Ui.Press("choose-0");
+            else
+            {
+                yield return Picture("tarot-upgrade");
+                Ui.Press("upgrade-0");
+            }
             yield return Picture("tarot");
             Ui.Press("continue");
             yield return null;

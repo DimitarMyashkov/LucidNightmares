@@ -123,8 +123,9 @@ The Devil's decks are not approved yet.
 
 ### Tarot (apply to the player, and add up)
 
-After the Prologue, Limbo and Greed the player is offered **three** random cards and **chooses one**.
-A card already held is never offered again; the two passed over can come back.
+After the Prologue, Limbo and Greed the player makes **one pick**: take one of **three** random new cards,
+**or upgrade** a card already held. A card can be upgraded once. A card already held is never offered
+again; the ones passed over can come back.
 
 | Card | Meaning used | Boon | Curse |
 |---|---|---|---|
@@ -134,6 +135,17 @@ A card already held is never offered again; the two passed over can come back.
 | Death | Every ending takes something with it | 1 sacrifice fewer | When your creature is destroyed, lose the top 3 cards of your deck |
 | The Tower | The tower loses a floor | Traps work twice | Only 2 creature zones |
 | The Sun | Overconfidence drops your guard | Start with 5 more Sanity | You cannot choose Guard stance |
+
+Claude proposed these upgrades; they are not approved yet. Each improves one side of the card.
+
+| Card | Upgraded |
+|---|---|
+| The Magician | 2 spells each turn |
+| Strength | No Guard penalty |
+| The Hermit | 2 of your creatures can attack each turn |
+| Death | 2 sacrifices fewer |
+| The Tower | Also start with 1 more card |
+| The Sun | Start with 10 more Sanity |
 
 - Lingering Spells count as spells. Setting a trap does not.
 - Sacrificed creatures are not destroyed, so Death takes no card for them.

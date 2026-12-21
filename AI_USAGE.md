@@ -36,6 +36,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-21 | `Tests/PlayMode/DayWalkTests.cs` | Wrote a test that walks every day scene to everything usable and to sleep | Asked to check the Limbo day |
 | 2026-12-21 | Tarot cards: rules, tarot screen, tests, `Docs/DuelRules.md` | Proposed five new disadvantages, wrote them and the choose-one-of-three draw, measured their effect | Asked for less repetitive disadvantages, approved them, asked for the three-card choice |
 | 2026-12-21 | `Docs/noit/` | Wrote a draft of the competition documentation in Bulgarian, its diagram and the script that lays it out | Asked for it; to check and finish |
+| 2026-12-21 | Tarot upgrades: rules, tarot screen, tests, docs | Wrote the choice between a new card and an upgrade, proposed each card's upgrade and measured them | Asked for the choice; upgrades to approve |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

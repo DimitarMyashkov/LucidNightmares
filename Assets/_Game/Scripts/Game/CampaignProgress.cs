@@ -57,7 +57,7 @@ namespace LucidNightmares.Game
         {
             var rules = new DuelistRules();
             CircleRules.Apply(Act.circle, rules);
-            foreach (var id in Data.tarot) Tarot.Find(id)?.Apply(rules);
+            foreach (var id in Data.tarot) Tarot.Find(id)?.Apply(rules, Data.upgradedTarot.Contains(id));
             return rules;
         }
 
@@ -116,10 +116,27 @@ namespace LucidNightmares.Game
             return Tarot.Find(id);
         }
 
+        /// <summary>Held cards that have not been upgraded yet.</summary>
+        public List<Tarot> UpgradeableTarot() =>
+            Data.tarot.Where(id => !Data.upgradedTarot.Contains(id)).Select(Tarot.Find).ToList();
+
+        /// <summary>Upgrades a held card. This is the act's one pick, instead of a new card.</summary>
+        /// <returns>The upgraded card, or null when it cannot be upgraded now.</returns>
+        public Tarot UpgradeTarot(string id)
+        {
+            if (Data.stage != Stage.Tarot || !string.IsNullOrEmpty(Data.drawnTarot)) return null;
+            if (!Data.tarot.Contains(id) || Data.upgradedTarot.Contains(id)) return null;
+
+            Data.upgradedTarot.Add(id);
+            Data.drawnTarot = id;
+            Data.offeredTarot.Clear();
+            return Tarot.Find(id);
+        }
+
         public void FinishTarot()
         {
             if (Data.stage != Stage.Tarot) return;
-            // A card has to be chosen first, unless there are none left.
+            // Something has to be picked first, unless there is nothing left to take.
             if (string.IsNullOrEmpty(Data.drawnTarot) && Data.tarot.Count < Tarot.All.Count) return;
             Data.drawnTarot = "";
             NextAct();
@@ -146,6 +163,7 @@ namespace LucidNightmares.Game
             Data.collection.RemoveAll(c => Campaign.Card(c.id) == null);
             Data.deck.RemoveAll(c => Campaign.Card(c.id) == null);
             Data.tarot.RemoveAll(id => Tarot.Find(id) == null);
+            Data.upgradedTarot.RemoveAll(id => !Data.tarot.Contains(id));
             Data.offeredTarot.RemoveAll(id => Tarot.Find(id) == null || Data.tarot.Contains(id));
 
             if (DeckValidator.Validate(PlayerDeck(), new DuelRules()).Count == 0) return;
