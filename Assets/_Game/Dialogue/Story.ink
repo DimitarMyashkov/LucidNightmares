@@ -74,7 +74,16 @@ In them, you just feel that if you lose, something very bad will happen.
 (Placeholder) A lost soul appears.
 -> END
 === limbo_3_win ===
-(Placeholder) The soul is free and leaves you a card.
+# speaker: A lost soul
+# portrait: test
+(Placeholder) You beat me once before. Do you even remember?
+(Placeholder) You kept winning, until the rest of us had enough. We made a deal with the devil.
+(Placeholder) Our souls belong to him now.
+(Placeholder) Don't think this is the end.
+(Placeholder) There are more players ahead of you, and fiends too.
+# speaker:
+# portrait: none
+(Placeholder) The soul turns into a card.
 -> END
 
 // ------------------------------------------------------------------ Act II: Greed

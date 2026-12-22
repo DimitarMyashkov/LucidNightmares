@@ -35,6 +35,7 @@ the last working version.
 | `..._sleep` | Using the bed (or your seat at the final); the duels start when it ends |
 | `limbo_1_intro`, `limbo_1_win`, ... | Before a duel and after winning it |
 | `prologue_1_win` | The opening cutscene, after waking from the tutorial, won or lost |
+| `limbo_3_win` | After Limbo's last soul: the deal with the devil is revealed |
 | `ending` | After the Devil, before the credits |
 
 A knot with nothing in it is skipped.
