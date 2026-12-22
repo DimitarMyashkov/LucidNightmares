@@ -20,8 +20,8 @@ namespace LucidNightmares.Game
                 case DuelEventType.CreatureSacrificed: return $"{who} sacrifice{s} {card}.";
                 case DuelEventType.SpellCast: return $"{who} cast{s} {card}.";
                 case DuelEventType.CardSet:
-                    if (mine) return $"You place {card}.";
-                    return e.Card.Card.Type == CardType.Trap ? $"{opponent} sets a trap." : $"{opponent} places {card}.";
+                    if (!e.Card.IsSetFaceDown) return $"{who} place{s} {card}.";
+                    return mine ? $"You set {card}." : $"{opponent} sets a card face down.";
                 case DuelEventType.TrapFired: return $"Trap! {card}.";
                 case DuelEventType.StanceChanged: return $"{card} changes to {(Stance)e.Amount}.";
                 case DuelEventType.AttackDeclared:

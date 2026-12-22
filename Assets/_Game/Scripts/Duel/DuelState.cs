@@ -21,6 +21,9 @@ namespace LucidNightmares.Duel
             Owner = owner;
         }
 
+        /// <summary>In a Spell/Trap zone only a Lingering Spell lies face up.</summary>
+        public bool IsSetFaceDown => Card.Type != CardType.LingeringSpell;
+
         public override string ToString() => $"{Card.Name}#{Id}";
     }
 
@@ -68,7 +71,7 @@ namespace LucidNightmares.Duel
         public readonly List<CardInstance> Hand = new List<CardInstance>();
         public readonly List<CardInstance> Discard = new List<CardInstance>();
         public readonly Creature[] Creatures;
-        /// <summary>Set traps and Lingering Spells.</summary>
+        /// <summary>Traps and spells set face down, and Lingering Spells face up.</summary>
         public readonly CardInstance[] SpellTraps;
 
         public Duelist(int index, DuelistRules rules, DuelRules shared)
@@ -83,6 +86,9 @@ namespace LucidNightmares.Duel
         public IEnumerable<Creature> CreaturesOnBoard => Creatures.Where(c => c != null);
         public bool HasFreeCreatureZone => Creatures.Any(c => c == null);
         public bool HasFreeSpellTrapZone => SpellTraps.Any(c => c == null);
+        /// <summary>A card in hand or in a Spell/Trap zone, or null.</summary>
+        public CardInstance FindPlayable(int id) =>
+            Hand.Concat(SpellTraps).FirstOrDefault(c => c != null && c.Id == id);
         public bool CanPlaySpell => SpellsPlayedThisTurn < Rules.SpellsPerTurn;
         public bool CanStillAttack => AttacksThisTurn < Rules.AttacksPerTurn;
     }

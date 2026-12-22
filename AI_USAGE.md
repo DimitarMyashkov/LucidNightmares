@@ -44,6 +44,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-22 | `Story.ink` (`limbo_3_win`) | Drafted placeholder lines for the deal reveal, following the team's outline | Said where and how the deal is revealed |
 | 2026-12-22 | Soul cards: duel rules, saving, screens, six cards, tests, docs, a Linux test build | Proposed the two souls' powers and how they fade, chose their stats and names, wrote all of it, and added one placeholder story line | Asked for powers that change instead of falling stats, approved the proposal |
 | 2026-12-22 | `NightDirector.cs`, `CampaignProgress.cs`, tests, docs | Wrote the screen between duels that opens the deck editor | Asked for deck changes between duels |
+| 2026-12-22 | Duel rules and screen, tests, docs | Wrote setting spells face down and moved the card buttons above the selected card | Asked for both |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

@@ -38,7 +38,8 @@ namespace LucidNightmares.Tests
             var left = duel.LegalActions();
             Assert.IsFalse(left.Any(a => a.Type == ActionType.CastSpell), "No second spell.");
             var sets = left.Where(a => a.Type == ActionType.SetCard).Select(a => a.CardId).Distinct().ToList();
-            CollectionAssert.AreEqual(new[] { duel.InHand(trap).Id }, sets, "A trap is not a spell.");
+            CollectionAssert.AreEquivalent(new[] { duel.InHand(zap).Id, duel.InHand(trap).Id }, sets,
+                "Setting a card is not playing a spell; placing a Lingering Spell is.");
             duel.Pass();
             duel.Pass();
             Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.CastSpell), "Again next turn.");

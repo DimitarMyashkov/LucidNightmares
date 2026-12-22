@@ -56,6 +56,54 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
+        public void ASpellWithNothingToAimAtCanBeSetAndCastLater()
+        {
+            var kill = TestCards.Spell("kill", Play(EffectKind.Destroy, EffectTarget.ChosenEnemyCreature));
+            var prey = TestCards.Creature(2, 2);
+            var snare = TestCards.Trap("snare", TrapTrigger.EnemyPlaysSpell,
+                Play(EffectKind.Damage, EffectTarget.Opponent, 3));
+            var idle = TestCards.Spell("idle");
+            var duel = TestCards.Duel(new[] { kill, idle }, new[] { prey, snare });
+            var card = duel.InHand(kill);
+            var played = new Playstyle();
+            duel.EventRaised += e => played.Observe(e, 0);
+
+            duel.Set(kill);
+            Assert.AreSame(card, duel.Active.SpellTraps[0]);
+            CollectionAssert.DoesNotContain(duel.Active.Hand, card);
+            Assert.AreEqual(0, duel.Active.SpellsPlayedThisTurn);
+            Assert.AreEqual(0, played.Total, "It counts when it is cast.");
+            duel.Pass();
+            var creature = duel.Summon(prey);
+            duel.Set(snare);
+            Assert.IsFalse(duel.LegalActions().Any(a => a.CardId == card.Id), "Only on your own turn.");
+            duel.Pass();
+            duel.Set(idle);
+            Assert.AreEqual(20, duel.Players[0].Sanity, "Setting a spell sets off no trap.");
+
+            duel.Apply(DuelAction.CastSpell(card.Id, creature.Id));
+
+            Assert.IsNull(duel.FindCreature(creature.Id));
+            Assert.IsNull(duel.Players[0].SpellTraps[0]);
+            CollectionAssert.Contains(duel.Players[0].Discard, card);
+            Assert.AreEqual(17, duel.Players[0].Sanity, "Casting it does.");
+            Assert.AreEqual(1, played.spells);
+            Assert.AreEqual(0, played.traps);
+        }
+
+        [Test]
+        public void ASetSpellStillCountsAgainstTheSpellLimit()
+        {
+            var zap = TestCards.Spell("zap", Play(EffectKind.Damage, EffectTarget.Opponent, 1));
+            var duel = TestCards.Duel(new[] { zap, zap }, firstRules: new DuelistRules { SpellsPerTurn = 1 });
+
+            duel.Set(zap);
+            duel.Cast(zap);
+
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.CastSpell));
+        }
+
+        [Test]
         public void ReturningToHandResetsTheCreature()
         {
             var bounce = TestCards.Spell("bounce", Play(EffectKind.ReturnToHand, EffectTarget.ChosenOwnCreature));

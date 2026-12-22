@@ -194,11 +194,12 @@ namespace LucidNightmares.Tests
         [Test]
         public void PlaystyleCountsOnlyThePlayersCards()
         {
+            var trap = new CardInstance(1, TestCards.Trap("trap", TrapTrigger.EnemyAttacks), 0);
             var style = new Playstyle();
             style.Observe(new DuelEvent(DuelEventType.CreatureSummoned, 0), 0);
             style.Observe(new DuelEvent(DuelEventType.SpellCast, 0), 0);
             style.Observe(new DuelEvent(DuelEventType.SpellCast, 1), 0);
-            style.Observe(new DuelEvent(DuelEventType.CardSet, 0), 0);
+            style.Observe(new DuelEvent(DuelEventType.CardSet, 0, trap), 0);
 
             Assert.AreEqual(3, style.Total);
             Assert.AreEqual(1, style.spells);

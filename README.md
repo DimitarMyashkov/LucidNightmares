@@ -26,7 +26,8 @@ night since is a card duel that has to be won.
 
 ## Controls
 - **Day:** WASD or arrows to walk, `E` to use things, `Esc` for the menu.
-- **Duel:** click a card, then use the buttons. When asked, click a glowing zone to choose where it goes.
+- **Duel:** click a card, then use the buttons that appear above it. Spells can be cast at once or set for
+  later. When asked, click a glowing zone to choose where the card goes.
   Click one of your creatures to change its stance or to attack with it.
   A turn runs Main phase 1, Battle, Main phase 2, with one summon across both main phases.
 

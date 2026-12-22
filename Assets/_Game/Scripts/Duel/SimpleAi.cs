@@ -52,10 +52,13 @@ namespace LucidNightmares.Duel
             switch (action.Type)
             {
                 case ActionType.CastSpell:
-                    var spellScore = SpellScore(duel, InHand(duel, action.CardId).Card, action.TargetId);
+                    var spellScore = SpellScore(duel, duel.Active.FindPlayable(action.CardId).Card, action.TargetId);
                     return spellScore > 0 ? 1000 + spellScore : 0;
                 case ActionType.SetCard:
-                    return 900;
+                    if (InHand(duel, action.CardId).Card.Type != CardType.Spell) return 900;
+                    // Better face down than thrown away, as long as a zone stays free for a trap.
+                    return duel.Active.Hand.Count > duel.Active.Rules.HandLimit &&
+                           duel.Active.SpellTraps.Count(c => c == null) > 1 ? 100 : 0;
                 case ActionType.Summon:
                     return SummonScore(duel, action);
                 case ActionType.ChangeStance:

@@ -178,6 +178,16 @@ namespace LucidNightmares.Game
             Refresh();
         }
 
+        /// <summary>Selects a spell you have set, to cast it.</summary>
+        public void ClickSetCard(int cardId)
+        {
+            if (!PlayersMove) return;
+            var again = SelectedCard == cardId;
+            ClearSelection();
+            if (!again) SelectedCard = cardId;
+            Refresh();
+        }
+
         /// <summary>Puts the card being played into this zone of yours.</summary>
         public void ClickZone(int zone)
         {
@@ -243,18 +253,17 @@ namespace LucidNightmares.Game
             DrawDuelistBar(board, Duel.Players[Human], "You");
             var pickingZone = Selection != null && Selection.PickableZones().Count > 0;
 
-            var selectedCard = Duel.Players[Human].Hand.FirstOrDefault(c => c.Id == SelectedCard);
+            var selectedToPlay = Duel.Players[Human].FindPlayable(SelectedCard);
             if (Config.Tutorial && !Duel.IsOver)
-                Text(side, TutorialHints.For(Duel, Human, selectedCard?.Card, Selection != null,
+                Text(side, TutorialHints.For(Duel, Human, selectedToPlay, Selection != null,
                     pickingZone), "tutorial");
             if (!string.IsNullOrEmpty(Config.RuleText)) Text(side, Config.RuleText, "rule-text");
 
             _detail = Box(side, "detail");
-            var selectedInHand = Duel.Players[Human].Hand.FirstOrDefault(c => c.Id == SelectedCard);
             var selectedOnBoard = Duel.FindCreature(SelectedCard);
-            if (selectedInHand != null) ShowDetail(selectedInHand.Card);
+            if (selectedToPlay != null) ShowDetail(selectedToPlay.Card);
             else if (selectedOnBoard != null) ShowDetail(selectedOnBoard.Card);
-            DrawActions(side);
+            DrawHints(side);
             DrawLog(side);
 
             if (_banner != null && !Duel.IsOver)
@@ -344,14 +353,7 @@ namespace LucidNightmares.Game
                 if (zones.Contains(index)) card.RegisterCallback<ClickEvent>(_ => ClickZone(place));
                 else card.RegisterCallback<ClickEvent>(_ => ClickCreature(id));
                 card.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
-
-                var direct = DuelAction.Attack(id);
-                if (id == SelectedCard && PlayersMove && Duel.LegalActions().Contains(direct))
-                {
-                    var attack = UiKit.Button(zone, "Attack directly", () => Perform(direct));
-                    attack.name = "direct-attack";
-                    attack.AddToClassList("direct-attack");
-                }
+                if (id == SelectedCard) DrawCardButtons(zone);
             }
         }
 
@@ -365,7 +367,7 @@ namespace LucidNightmares.Game
                 var instance = duelist.SpellTraps[index];
                 if (instance == null) continue;
 
-                if (duelist.Index != Human && instance.Card.Type == CardType.Trap)
+                if (duelist.Index != Human && instance.IsSetFaceDown)
                 {
                     var back = Box(zone, "card");
                     back.name = "face-down";
@@ -375,6 +377,15 @@ namespace LucidNightmares.Game
                 var definition = instance.Card;
                 var card = CardElement(zone, definition, definition.Attack, definition.Guard);
                 card.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
+                if (instance.IsSetFaceDown) Text(zone, "SET", "badge").pickingMode = PickingMode.Ignore;
+                if (duelist.Index != Human || definition.Type != CardType.Spell) continue;
+
+                var id = instance.Id;
+                card.name = $"set-{id}";
+                card.RegisterCallback<ClickEvent>(_ => ClickSetCard(id));
+                if (id != SelectedCard) continue;
+                card.AddToClassList("selected");
+                DrawCardButtons(zone);
             }
         }
 
@@ -436,7 +447,8 @@ namespace LucidNightmares.Game
             foreach (var instance in Duel.Players[Human].Hand)
             {
                 var definition = instance.Card;
-                var card = CardElement(row, definition, definition.Attack, definition.Guard);
+                var slot = Box(row, "hand-slot");
+                var card = CardElement(slot, definition, definition.Attack, definition.Guard);
                 card.name = $"hand-{instance.Id}";
                 card.AddToClassList("in-hand");
                 if (instance.Id == SelectedCard) card.AddToClassList("selected");
@@ -446,10 +458,12 @@ namespace LucidNightmares.Game
                 var id = instance.Id;
                 card.RegisterCallback<ClickEvent>(_ => ClickHandCard(id));
                 card.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(definition));
+                if (id == SelectedCard) DrawCardButtons(slot);
             }
         }
 
-        private void DrawActions(VisualElement parent)
+        /// <summary>What to do next, in words. The buttons themselves are above the selected card.</summary>
+        private void DrawHints(VisualElement parent)
         {
             var panel = Box(parent, "actions");
             if (!PlayersMove) return;
@@ -464,44 +478,54 @@ namespace LucidNightmares.Game
                 Text(panel, "Strength: your creatures in Attack stance have to attack before the turn can end.", "hint");
 
             if (Selection != null)
-            {
                 Text(panel, Selection.SacrificesLeft > 0
                     ? $"Click {Selection.SacrificesLeft} of your creatures to sacrifice."
                     : Selection.PickableZones().Count > 0 ? "Click a glowing zone to put the card there."
                     : "Click a target.", "hint");
-                Button(panel, "Cancel", () =>
+            else if (SelectedCard == 0)
+                Text(panel, "Click a card in your hand or on your side of the board.", "hint");
+            else if (_root.Q(className: "card-buttons") == null)
+                Text(panel, "This card cannot do anything right now.", "hint");
+        }
+
+        /// <summary>Everything the selected card can do, right above it.</summary>
+        /// <param name="place">The zone or hand slot the card is in.</param>
+        private void DrawCardButtons(VisualElement place)
+        {
+            if (!PlayersMove || Duel.Phase == DuelPhase.End) return;
+
+            var buttons = new List<(string name, string text, Action clicked)>();
+            if (Selection != null)
+            {
+                buttons.Add(("cancel", "Cancel", () =>
                 {
                     ClearSelection();
                     Refresh();
-                });
+                }));
             }
-
-            if (SelectedCard == 0)
+            else
             {
-                if (Selection == null) Text(panel, "Click a card in your hand or one of your creatures.", "hint");
-                return;
-            }
+                var id = SelectedCard;
+                void Offer(string name, string text, List<DuelAction> options)
+                {
+                    if (options.Count > 0) buttons.Add((name, text, () => Choose(options)));
+                }
 
-            if (Selection == null)
-            {
-                AddSummonButtons(panel);
-                var casts = Legal(ActionType.CastSpell, SelectedCard);
-                if (casts.Count > 0) Button(panel, "Cast", () => Choose(casts));
-                var places = Legal(ActionType.SetCard, SelectedCard);
-                if (places.Count > 0) Button(panel, "Place", () => Choose(places));
-                if (Legal(ActionType.ChangeStance, SelectedCard).Count > 0)
-                    Button(panel, "Change stance", () => Perform(DuelAction.ChangeStance(SelectedCard)));
+                var summons = Legal(ActionType.Summon, id);
+                Offer("summon-attack", "Attack", summons.Where(a => a.Stance == Stance.Attack).ToList());
+                Offer("summon-guard", "Guard", summons.Where(a => a.Stance == Stance.Guard).ToList());
+                Offer("cast", "Cast", Legal(ActionType.CastSpell, id));
+                var lingering = Duel.Players[Human].FindPlayable(id)?.Card.Type == CardType.LingeringSpell;
+                Offer("set", lingering ? "Place" : "Set", Legal(ActionType.SetCard, id));
+                Offer("change-stance", "Change stance", Legal(ActionType.ChangeStance, id));
+                Offer("direct-attack", "Attack directly",
+                    Legal(ActionType.Attack, id).Where(a => a.TargetId == 0).ToList());
             }
-        }
+            if (buttons.Count == 0) return;
 
-        private void AddSummonButtons(VisualElement panel)
-        {
-            var summons = Legal(ActionType.Summon, SelectedCard);
-            foreach (var stance in new[] { Stance.Attack, Stance.Guard })
-            {
-                var options = summons.Where(a => a.Stance == stance).ToList();
-                if (options.Count > 0) Button(panel, $"Summon in {stance}", () => Choose(options));
-            }
+            var row = Box(place, "card-buttons");
+            row.pickingMode = PickingMode.Ignore;
+            foreach (var (name, text, clicked) in buttons) UiKit.Button(row, text, clicked).name = name;
         }
 
         private void ShowDetail(CardDefinition card)

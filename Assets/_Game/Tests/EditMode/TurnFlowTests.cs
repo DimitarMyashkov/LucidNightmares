@@ -143,9 +143,32 @@ namespace LucidNightmares.Tests
             var small = TestCards.Creature(1, 1);
             var duel = TestCards.Duel(new[] { big, small });
 
-            StringAssert.Contains("sacrifice 2 creatures", TutorialHints.For(duel, 0, big, false));
+            var card = duel.InHand(big);
+            StringAssert.Contains("sacrifice 2 creatures", TutorialHints.For(duel, 0, card, false));
             duel.Summon(small);
-            StringAssert.Contains("already summoned", TutorialHints.For(duel, 0, big, false));
+            StringAssert.Contains("already summoned", TutorialHints.For(duel, 0, card, false));
+        }
+
+        [Test]
+        public void HintsForASpellNameOnlyTheButtonsItHas()
+        {
+            var boost = TestCards.Spell("boost", new CardEffect(EffectTiming.OnPlay, EffectKind.ModifyStats,
+                EffectTarget.ChosenOwnCreature, 1));
+            var small = TestCards.Creature(1, 1);
+            var duel = TestCards.Duel(new[] { boost, small });
+            var card = duel.InHand(boost);
+
+            var hint = TutorialHints.For(duel, 0, card, false);
+            StringAssert.Contains("cannot be cast", hint);
+            StringAssert.Contains("Press Set", hint);
+
+            duel.Set(boost);
+            StringAssert.Contains("cannot be used", TutorialHints.For(duel, 0, card, false));
+
+            duel.Summon(small);
+            hint = TutorialHints.For(duel, 0, card, false);
+            StringAssert.Contains("Press Cast", hint);
+            StringAssert.DoesNotContain("Set", hint);
         }
     }
 }

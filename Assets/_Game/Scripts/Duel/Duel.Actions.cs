@@ -51,14 +51,20 @@ namespace LucidNightmares.Duel
                         break;
                     case CardType.Spell:
                         if (Active.CanPlaySpell) AddSpell(actions, card);
+                        AddPlaces(actions, card);
+                        break;
+                    case CardType.LingeringSpell:
+                        if (Active.CanPlaySpell) AddPlaces(actions, card);
                         break;
                     default:
-                        if (card.Card.Type == CardType.LingeringSpell && !Active.CanPlaySpell) break;
-                        for (var zone = 0; zone < Active.SpellTraps.Length; zone++)
-                            if (Active.SpellTraps[zone] == null) actions.Add(DuelAction.SetCard(card.Id, zone));
+                        AddPlaces(actions, card);
                         break;
                 }
             }
+
+            if (Active.CanPlaySpell)
+                foreach (var card in Active.SpellTraps)
+                    if (card != null && card.Card.Type == CardType.Spell) AddSpell(actions, card);
 
             foreach (var creature in Active.CreaturesOnBoard)
             {
@@ -106,6 +112,12 @@ namespace LucidNightmares.Duel
                             DuelAction.Summon(card.Id, stance, sacrifices, target, zone)));
                 }
             }
+        }
+
+        private void AddPlaces(List<DuelAction> actions, CardInstance card)
+        {
+            for (var zone = 0; zone < Active.SpellTraps.Length; zone++)
+                if (Active.SpellTraps[zone] == null) actions.Add(DuelAction.SetCard(card.Id, zone));
         }
 
         private void AddSpell(List<DuelAction> actions, CardInstance card)
@@ -231,11 +243,14 @@ namespace LucidNightmares.Duel
             Resolve();
         }
 
+        /// <summary>From the hand, or from the zone it was set in.</summary>
         private void CastSpell(DuelAction action)
         {
             var player = Active;
-            var card = player.Hand.First(c => c.Id == action.CardId);
-            player.Hand.Remove(card);
+            var card = player.FindPlayable(action.CardId);
+            var setIn = Array.IndexOf(player.SpellTraps, card);
+            if (setIn >= 0) player.SpellTraps[setIn] = null;
+            else player.Hand.Remove(card);
             player.Discard.Add(card);
             player.SpellsPlayedThisTurn++;
             Raise(DuelEventType.SpellCast, player.Index, card, action.TargetId);
@@ -255,7 +270,7 @@ namespace LucidNightmares.Duel
             player.SpellTraps[zone] = card;
             Raise(DuelEventType.CardSet, player.Index, card, amount: zone);
 
-            // A Lingering Spell is played face up, so it counts as playing a spell. Setting a trap does not.
+            // A Lingering Spell is played face up, so it counts as playing a spell. Setting a card does not.
             if (card.Card.Type == CardType.LingeringSpell)
             {
                 player.SpellsPlayedThisTurn++;

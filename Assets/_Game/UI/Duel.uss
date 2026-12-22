@@ -22,10 +22,13 @@ Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
 .zone.pickable-zone { border-color: rgb(250, 214, 80); background-color: rgba(250, 214, 80, 0.16); }
 .zone.pickable-zone:hover { background-color: rgba(250, 214, 80, 0.34); }
 
-/* Status and turn buttons sit at the sides, leaving room above your creatures for Attack directly. */
+/* Status and turn buttons sit at the sides, leaving room for the buttons above your creatures. */
 .middle { flex-direction: row; justify-content: space-between; align-items: center; height: 44px; }
 /* Just above the card, including the lift a selected card gets. */
-.direct-attack { position: absolute; bottom: 188px; margin: 0; padding: 3px 12px; font-size: 18px; }
+.card-buttons {
+    position: absolute; bottom: 188px; left: -60px; right: -60px; flex-direction: row; justify-content: center;
+}
+.card-buttons > .button { margin: 0 3px; padding: 3px 12px; font-size: 18px; flex-shrink: 0; }
 .status { font-size: 20px; }
 .turn-buttons { flex-direction: row; }
 
@@ -62,7 +65,7 @@ Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
 .detail-text { font-size: 20px; margin-top: 10px; -unity-text-align: middle-center; }
 .detail-flavor { font-size: 16px; -unity-font-style: italic; margin-top: 10px; color: rgb(150, 140, 180); -unity-text-align: middle-center; }
 
-.actions { min-height: 190px; }
+.actions { min-height: 60px; }
 .hint { font-size: 18px; margin-bottom: 8px; color: rgb(250, 214, 80); }
 .button {
     font-size: 20px; margin: 3px 4px; padding: 6px 18px; border-radius: 6px; border-width: 2px;

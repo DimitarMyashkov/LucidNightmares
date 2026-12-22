@@ -150,7 +150,7 @@ namespace LucidNightmares.Tests
             var card = human.Hand.First(c => c.Card.Type == Duel.CardType.Creature && c.Card.Level <= 3);
 
             yield return Click(root.Q($"hand-{card.Id}"));
-            yield return Click(root.Query<Button>().ToList().First(b => b.text == "Summon in Guard"));
+            yield return Click(root.Q("summon-guard"));
             yield return Screenshots.Save("duel_pick_zone", document);
             yield return Click(root.Q("zone-you-creature-2"));
 
@@ -219,7 +219,7 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(Duel.DuelPhase.SecondMain, screen.Duel.Phase);
             var second = human.Hand.First(c => c.Card.Type == Duel.CardType.Creature && c.Card.Level <= 3);
             yield return Click(root.Q($"hand-{second.Id}"));
-            Assert.IsNotNull(root.Query<Button>().ToList().FirstOrDefault(b => b.text == "Summon in Guard"),
+            Assert.IsNotNull(root.Q("summon-guard"),
                 "Nothing to summon with in the second main phase.");
             yield return Screenshots.Save("duel_main_phase_2", document);
         }

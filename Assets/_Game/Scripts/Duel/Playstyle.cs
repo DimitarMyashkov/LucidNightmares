@@ -20,7 +20,8 @@ namespace LucidNightmares.Duel
             if (e.Player != player) return;
             if (e.Type == DuelEventType.CreatureSummoned) creatures++;
             else if (e.Type == DuelEventType.SpellCast) spells++;
-            else if (e.Type == DuelEventType.CardSet) traps++;
+            // A set spell counts when it is cast.
+            else if (e.Type == DuelEventType.CardSet && e.Card.Card.Type != CardType.Spell) traps++;
         }
 
         public void Add(Playstyle other)

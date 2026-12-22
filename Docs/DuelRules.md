@@ -18,7 +18,7 @@ Every card has a name, a type, art, flavour text and optional effects.
 | Type | What it is | Key stats |
 |---|---|---|
 | **Creature** | Fights on the board | Level 1–7, Attack, Guard |
-| **Spell** | One-time effect, played from hand | – |
+| **Spell** | One-time effect, cast from hand or set face down and cast later | – |
 | **Lingering Spell** | Stays on the board, ongoing effect | – |
 | **Trap** | Set face down, fires by itself when its condition happens | Trigger |
 
@@ -44,12 +44,14 @@ Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Le
 1. **Draw phase:** draw 1 card. Empty deck → you lose.
 2. **Main phase 1:** in any order:
    - **Summon** one creature (only one per turn). It enters in Attack or Guard stance.
-   - **Play spells** from hand (any number).
+   - **Play spells** from hand, or ones you have set (any number).
+   - **Set spells** face down in free Spell/Trap zones, to cast in any of your main phases from then on, the same
+     turn included (any number).
    - **Set traps and Lingering Spells** in free Spell/Trap zones (any number).
    - **Change stance** of a creature (once per creature per turn; not the turn it was summoned). This does
      **not** use up your summon, and there is no limit on how many of your creatures change stance in a turn.
 
-When you summon a creature, or set a trap or Lingering Spell, **you choose which free zone** it goes to.
+When you summon a creature, or set a trap, spell or Lingering Spell, **you choose which free zone** it goes to.
 A Guard-stance creature is shown lying sideways.
 3. **Battle phase:** each creature in Attack stance may attack once.
 4. **Main phase 2:** after a battle, the same actions as in Main phase 1. You still get only **one summon
@@ -153,7 +155,7 @@ these on 2026-12-22.
 - A spell that turns creatures turns them only once when it happens twice.
 - A creature loses what Strength gave it when it leaves the board.
 
-- Lingering Spells count as spells. Setting a trap does not.
+- Lingering Spells count as spells. Setting a trap or a spell does not; casting the set spell does.
 - Sacrificed creatures are not destroyed, so Death takes no card for them.
 - Cards lost from the deck stop when it is empty; only drawing from an empty deck loses.
 - With The Sun, a card effect can still force a creature into Guard, and you may turn it back.
@@ -203,6 +205,9 @@ These were not spelled out in the approved rules, so Claude picked an answer whi
 - With a full board, a Level 1-3 creature may replace one of yours.
 - Summon traps fire after the creature's when-summoned effect. Spell traps fire after the spell. Attack traps fire before damage.
 - Playing a Lingering Spell counts as playing a spell. Setting a trap does not.
+- Setting a spell does not count as playing it and sets off no trap; casting it later does both.
+- A face-down card of the opponent's does not say whether it is a spell or a trap.
+- Lingering Spells are always placed face up.
 - An attack is cancelled if the attacker or its target leaves the board, or the attacker is turned to Guard.
 - A creature loses its stat changes when it leaves the board.
 - Drawing from an empty deck loses even when a card effect causes the draw.
@@ -257,3 +262,5 @@ this only shows that neither one decides a duel on its own.
 - 2026-12-16: section 9 filled in with proposed circle, tarot and Devil rules (Claude, awaiting approval).
 - 2026-12-16: Dimitar asked for zones chosen by the player and stance changes separate from the summon.
 - 2026-12-17: Dimitar asked for a second main phase after battle.
+- 2026-12-22: Dimitar asked for spells that can be set. The difficulty table was measured again and moved by at
+  most 3 points.
