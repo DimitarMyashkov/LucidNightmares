@@ -174,7 +174,8 @@ Dimitar approved the powers on 2026-12-22. The stats below are Claude's.
 
 - A soul is an **extra card**: the deck is 20 cards plus the souls that come along. At the card desk a soul
   can be left behind.
-- Only **won** duels in which you summoned it count, so retrying a lost night costs nothing.
+- Only **won** duels in which you summoned it count. A lost duel never fades a soul, but fading from duels
+  already won that night stays when the night is played again.
 - After the first such duel you **free** it (the card is gone) or **keep** it (it frays).
 - A kept soul turns hollow after the next one, and is destroyed after the one after that. It can never be
   freed, and it is not won again.

@@ -93,7 +93,7 @@ namespace LucidNightmares.Game
         public bool HasAftermath => Data.pendingKnot != "" || Data.pendingReward != "" || Data.pendingSoul != "" ||
                                     Data.pendingFaded.Count > 0 || SoulToChoose != null;
 
-        /// <summary>For a won duel only, so retrying a lost night costs a soul nothing.</summary>
+        /// <summary>For a won duel only. Losing a night later does not undo it.</summary>
         /// <param name="summoned">Ids of the cards the player summoned in it.</param>
         public void FadeSouls(ICollection<string> summoned)
         {
