@@ -57,6 +57,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-22:** Spells can be set face down and cast later, and the buttons for a card appear above it.
+  Tests: 123 EditMode and 22 PlayMode passed.
 - **2026-12-22:** The deck can be changed between the duels of a night and before retrying one. Tests: 120
   EditMode and 20 PlayMode passed.
 - **2026-12-22:** Soul cards for Limbo and Greed: whole, fraying and hollow powers, free or keep, and a
