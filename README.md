@@ -51,6 +51,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-22:** Tarot upgrades now add a rule that suits the card's playstyle, Strength is new, and Linux
+  uses Vulkan. Tests: 103 EditMode and 18 PlayMode passed.
 - **2026-12-21:** After an act you can upgrade a tarot card instead of taking a new one. Tests: 94 EditMode
   and 18 PlayMode passed.
 - **2026-12-21:** Drafted the competition documentation in Bulgarian (`Docs/noit/`), replacing the English
