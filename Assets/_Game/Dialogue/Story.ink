@@ -30,7 +30,7 @@ VAR first_choice = ""
 
 === prologue_1_win ===
 # image: placeholder
-You are the best player of the card game there is.
+You are the best Vigil player there is.
 For the fifth year in a row, you beat every player at the World's, new and veteran alike.
 But after the final last week, you started to get these nightmares.
 In them, you just feel that if you lose, something very bad will happen.

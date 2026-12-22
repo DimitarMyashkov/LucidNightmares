@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "LucidNightmares.Duel",
-        "LucidNightmares.Game"
+        "LucidNightmares.Game",
+        "Ink"
     ],
     "includePlatforms": [
         "Editor"

@@ -1,9 +1,13 @@
 # Writing dialogue
 
 The story is written in [Ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md),
-a simple text format. **The game's story file is `Assets/_Game/Dialogue/Story.ink`.** Every line in it
-is a placeholder: replace the lines and keep the `=== names ===`, because scenes and duels look for them.
+a simple text format. **The game's story file is `Assets/_Game/Dialogue/Story.ink`.** Lines marked
+`(Placeholder)` are for you to replace; keep the `=== names ===`, because scenes and duels look for them.
 (`TestRoom.ink` belongs to the automated tests; leave it alone.)
+
+The game reads `Story.json`, which Unity rewrites when it imports your saved `Story.ink` (switch to the
+Unity window). Commit both files. If the `.ink` has a mistake, the Console says where and the game keeps
+the last working version.
 
 ## The basics
 

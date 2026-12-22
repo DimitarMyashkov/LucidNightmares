@@ -1,4 +1,6 @@
+using System.IO;
 using System.Linq;
+using Ink.UnityIntegration;
 using LucidNightmares.Duel;
 using LucidNightmares.Game;
 using NUnit.Framework;
@@ -23,6 +25,19 @@ namespace LucidNightmares.Tests
         {
             foreach (var deck in Decks())
                 CollectionAssert.IsEmpty(DeckValidator.Validate(deck.ToDefinitions(), new DuelRules()), deck.name);
+        }
+
+        [Test]
+        public void TheGameReadsTheStoryAsItIsWrittenInInk()
+        {
+            foreach (var name in new[] { "Story", "TestRoom" })
+            {
+                var path = "Assets/_Game/Dialogue/" + name;
+                var ink = AssetDatabase.LoadAssetAtPath<InkFile>(path + ".ink");
+                Assert.IsNotNull(ink, name);
+                Assert.IsFalse(ink.hasErrors, name);
+                Assert.AreEqual(ink.storyJson, File.ReadAllText(path + ".json"), $"{name}.json is out of date.");
+            }
         }
 
         [Test]

@@ -9,7 +9,7 @@ A deckbuilding visual novel made in Unity 6000.6.4f1.
 - `AGENTS.md`: rules for AI agents.
 
 ## The game
-The world's best card player beats everyone, until the losers make a deal with the devil. Every
+The world's best player of the card game Vigil beats everyone, until the losers make a deal with the devil. Every
 night since is a card duel that has to be won.
 
 - **Opening:** the first launch and every new game start on "Close your eyes". A key press drops you
