@@ -233,6 +233,20 @@ to 71%.
 The collector is the hardest duel, harder than the soul that follows it. Playtests with people will show
 whether that is a problem.
 
+### With a whole soul (2026-12-22)
+
+The same test with one soul added to the starter deck. The AI plays the souls without any plan for them, so
+this only shows that neither one decides a duel on its own.
+
+| Duel | No soul | Limbo | Greed |
+|---|---|---|---|
+| Greed: a hoarder | 50% | 45% | 48% |
+| Greed: a collector | 22% | 30% | 39% |
+| Greed: a greedy soul | 57% | 57% | 60% |
+| Devil, against creatures | 62% | 62% | 64% |
+| Devil, against spells | 81% | 79% | 79% |
+| Devil, against traps | 61% | 52% | 53% |
+
 ## Change log
 
 - 2026-12-16: draft 1 written by Claude from the team's game concept.
