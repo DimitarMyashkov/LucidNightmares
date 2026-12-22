@@ -19,6 +19,8 @@ night since is a card duel that has to be won.
 - **Night:** card duels. Losing restarts the night.
 - **Between acts:** take one of three tarot cards, or upgrade one you already carry. Cards help and hurt
   you for the rest of the game.
+- **Soul cards:** the souls of Limbo and Greed become cards with strong powers. After using one you free it
+  or keep it; a kept soul weakens with each won duel that uses it and is destroyed in the end.
 - **Saving:** automatic. The save file is checked for changes and the last good copy is kept.
 
 ## Controls

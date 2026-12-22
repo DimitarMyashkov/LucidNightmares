@@ -36,17 +36,21 @@ namespace LucidNightmares.Duel
         public int GuardBonus;
         public int TempAttack;
         public int TempGuard;
+        /// <summary>The side it fights for. The card's owner is <c>Source.Owner</c>.</summary>
+        public int Controller;
+        /// <summary>Borrowed creatures go back to their owner when the turn ends.</summary>
+        public bool ReturnsAtTurnEnd;
 
         public Creature(CardInstance source, Stance stance, int turn)
         {
             Source = source;
             Stance = stance;
             SummonedTurn = turn;
+            Controller = source.Owner;
         }
 
         public int Id => Source.Id;
         public CardDefinition Card => Source.Card;
-        public int Owner => Source.Owner;
     }
 
     public class Duelist

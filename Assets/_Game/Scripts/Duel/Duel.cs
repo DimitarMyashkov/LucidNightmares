@@ -113,6 +113,7 @@ namespace LucidNightmares.Duel
                 creature.TempAttack = 0;
                 creature.TempGuard = 0;
             }
+            ReturnBorrowed();
             BeginTurn(1 - ActivePlayer);
         }
 
@@ -129,15 +130,15 @@ namespace LucidNightmares.Duel
 
         public int AttackOf(Creature creature) =>
             Math.Max(0, creature.Card.Attack + creature.AttackBonus + creature.TempAttack + AuraFor(creature, false) +
-                        Players[creature.Owner].Rules.CreatureAttackBonus + LoneBonus(creature));
+                        Players[creature.Controller].Rules.CreatureAttackBonus + LoneBonus(creature));
 
         public int GuardOf(Creature creature) =>
             Math.Max(0, creature.Card.Guard + creature.GuardBonus + creature.TempGuard + AuraFor(creature, true) +
-                        Players[creature.Owner].Rules.CreatureGuardBonus + LoneBonus(creature));
+                        Players[creature.Controller].Rules.CreatureGuardBonus + LoneBonus(creature));
 
         private int LoneBonus(Creature creature)
         {
-            var owner = Players[creature.Owner];
+            var owner = Players[creature.Controller];
             return owner.CreaturesOnBoard.Count() == 1 ? owner.Rules.LoneCreatureBonus : 0;
         }
 
@@ -146,7 +147,7 @@ namespace LucidNightmares.Duel
             var total = 0;
             foreach (var player in Players)
             {
-                var wanted = player.Index == creature.Owner ? EffectTarget.AllOwnCreatures : EffectTarget.AllEnemyCreatures;
+                var wanted = player.Index == creature.Controller ? EffectTarget.AllOwnCreatures : EffectTarget.AllEnemyCreatures;
                 foreach (var source in player.SpellTraps)
                 {
                     if (source == null || source.Card.Type != CardType.LingeringSpell) continue;

@@ -42,6 +42,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-22 | `Dream.cs`, menu and night scripts, `Story.ink` | Built the opening (eyes closing, tunnel, tutorial dream, waking, title). The cutscene lines are the team's wording, lightly edited | Read the team's lore document and asked to build the opening |
 | 2026-12-22 | `StoryExporter.cs`, `Story.ink` | Fixed saved story changes not reaching the game; put the name Vigil into the cutscene | Chose the name Vigil and asked what to do next |
 | 2026-12-22 | `Story.ink` (`limbo_3_win`) | Drafted placeholder lines for the deal reveal, following the team's outline | Said where and how the deal is revealed |
+| 2026-12-22 | Soul cards: duel rules, saving, screens, six cards, tests, docs, a Linux test build | Proposed the two souls' powers and how they fade, chose their stats and names, wrote all of it, and added one placeholder story line | Asked for powers that change instead of falling stats, approved the proposal |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

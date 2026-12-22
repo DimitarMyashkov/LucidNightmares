@@ -44,7 +44,17 @@ namespace LucidNightmares.Game
         public DeckAsset OpponentDeck =>
             Act.devil ? Campaign.DevilDeck(Data.playstyle.FavouriteType()) : Encounter.deck;
 
+        /// <summary>The deck, plus a card for each soul that comes along.</summary>
         public List<CardDefinition> PlayerDeck()
+        {
+            var cards = ChosenDeck();
+            cards.AddRange(Data.souls.Where(s => s.fate == SoulFate.Held && s.inDeck)
+                .Select(s => CardOf(s).ToDefinition()));
+            return cards;
+        }
+
+        /// <summary>The cards the player picked at the desk.</summary>
+        private List<CardDefinition> ChosenDeck()
         {
             var cards = new List<CardDefinition>();
             foreach (var entry in Data.deck)
@@ -70,6 +80,53 @@ namespace LucidNightmares.Game
             return rules;
         }
 
+        /// <summary>The card a soul is at its stage. A destroyed soul keeps its last one.</summary>
+        public CardAsset CardOf(SoulState soul)
+        {
+            var stages = Campaign.FindSoul(soul.id).stages;
+            return stages[Math.Min(soul.stage, stages.Count - 1)];
+        }
+
+        /// <summary>The soul waiting to be freed or kept, or null.</summary>
+        public SoulState SoulToChoose => Data.souls.Find(s => s.choosing);
+
+        public bool HasAftermath => Data.pendingKnot != "" || Data.pendingReward != "" || Data.pendingSoul != "" ||
+                                    Data.pendingFaded.Count > 0 || SoulToChoose != null;
+
+        /// <summary>For a won duel only, so retrying a lost night costs a soul nothing.</summary>
+        /// <param name="summoned">Ids of the cards the player summoned in it.</param>
+        public void FadeSouls(ICollection<string> summoned)
+        {
+            foreach (var soul in Data.souls)
+            {
+                if (soul.fate != SoulFate.Held || !summoned.Contains(CardOf(soul).id)) continue;
+
+                // The first use asks what to do with it; every later one wears it down.
+                if (!soul.kept)
+                {
+                    soul.choosing = true;
+                    continue;
+                }
+                soul.stage++;
+                if (soul.stage >= Campaign.FindSoul(soul.id).stages.Count) soul.fate = SoulFate.Destroyed;
+                Data.pendingFaded.Add(soul.id);
+            }
+        }
+
+        public void ChooseSoul(string id, bool keep)
+        {
+            var soul = Data.souls.Find(s => s.id == id && s.choosing);
+            if (soul == null) return;
+
+            soul.choosing = false;
+            if (keep)
+            {
+                soul.kept = true;
+                soul.stage = 1;
+            }
+            else soul.fate = SoulFate.Freed;
+        }
+
         /// <returns>The reward card, or null when there is none or the player already owns two.</returns>
         public CardAsset Win()
         {
@@ -78,6 +135,15 @@ namespace LucidNightmares.Game
             var reward = Encounter.reward;
             if (reward != null && SaveData.Count(Data.collection, reward.id) >= new DuelRules().MaxCopies) reward = null;
             if (reward != null) SaveData.Change(Data.collection, reward.id, 1);
+            Data.pendingReward = reward != null ? reward.id : "";
+            Data.pendingKnot = Encounter.winKnot ?? "";
+
+            var won = Encounter.soul;
+            if (!string.IsNullOrEmpty(won) && Campaign.FindSoul(won) != null && Data.souls.All(s => s.id != won))
+            {
+                Data.souls.Add(new SoulState { id = won });
+                Data.pendingSoul = won;
+            }
 
             Data.encounter++;
             if (Data.encounter >= Act.encounters.Count)
@@ -167,8 +233,12 @@ namespace LucidNightmares.Game
             Data.tarot.RemoveAll(id => Tarot.Find(id) == null);
             Data.upgradedTarot.RemoveAll(id => !Data.tarot.Contains(id));
             Data.offeredTarot.RemoveAll(id => Tarot.Find(id) == null || Data.tarot.Contains(id));
+            Data.souls.RemoveAll(s => Campaign.FindSoul(s.id) == null);
+            Data.pendingFaded.RemoveAll(id => Data.souls.All(s => s.id != id));
+            if (Data.souls.All(s => s.id != Data.pendingSoul)) Data.pendingSoul = "";
+            if (Campaign.Card(Data.pendingReward) == null) Data.pendingReward = "";
 
-            if (DeckValidator.Validate(PlayerDeck(), new DuelRules()).Count == 0) return;
+            if (DeckValidator.Validate(ChosenDeck(), new DuelRules()).Count == 0) return;
             var fresh = NewSave(Campaign);
             Data.deck = fresh.deck;
             foreach (var card in fresh.collection)

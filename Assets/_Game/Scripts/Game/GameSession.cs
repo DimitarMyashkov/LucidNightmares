@@ -64,6 +64,12 @@ namespace LucidNightmares.Game
         public static void GoToCurrentScene()
         {
             if (!Active) return;
+            // A win that has not finished showing is finished first, in the duel scene.
+            if (Progress.HasAftermath)
+            {
+                Load(DuelScene);
+                return;
+            }
             switch (Progress.Data.stage)
             {
                 case Stage.Day: Load(Progress.Act.dayScene); break;

@@ -37,6 +37,8 @@ namespace LucidNightmares.Game
         /// <summary>The cards the player has played in this duel.</summary>
         public Playstyle ThisDuel { get; private set; } = new Playstyle();
         public DuelConfig Config { get; private set; }
+        /// <summary>Ids of the cards the player has summoned in this duel. Soul cards fade by it.</summary>
+        public HashSet<string> Summoned { get; } = new HashSet<string>();
 
         private readonly SimpleAi _ai = new SimpleAi();
         private readonly Dictionary<string, Sprite> _art = new Dictionary<string, Sprite>();
@@ -66,6 +68,9 @@ namespace LucidNightmares.Game
         public void Begin(DuelConfig config)
         {
             Config = config;
+            // The scene only knows the cards that existed when it was built.
+            if (GameSession.Active)
+                foreach (var card in GameSession.Progress.Campaign.library) _art[card.id] = card.art;
             StartDuel();
         }
 
@@ -84,6 +89,7 @@ namespace LucidNightmares.Game
             _banner = null;
             _reported = false;
             ThisDuel = new Playstyle();
+            Summoned.Clear();
             ClearSelection();
 
             var usedSeed = seed != 0 ? seed : Environment.TickCount;
@@ -100,6 +106,7 @@ namespace LucidNightmares.Game
             var line = DuelMessages.Describe(e, Duel, Human, Config.OpponentName);
             if (line != null) _messages.Add(line);
             ThisDuel.Observe(e, Human);
+            if (e.Type == DuelEventType.CreatureSummoned && e.Player == Human) Summoned.Add(e.Card.Card.Id);
 
             var sound = SoundFor(e);
             if (sound.HasValue) AudioManager.Play(sound.Value);
@@ -157,7 +164,7 @@ namespace LucidNightmares.Game
             }
 
             var creature = Duel.FindCreature(creatureId);
-            if (creature == null || creature.Owner != Human) return;
+            if (creature == null || creature.Controller != Human) return;
 
             var again = SelectedCard == creatureId;
             ClearSelection();
@@ -325,7 +332,7 @@ namespace LucidNightmares.Game
                 if (_fresh.Contains(creature.Id)) PopIn(card);
                 if (_attackers.Contains(creature.Id))
                 {
-                    var lunge = creature.Owner == Human ? "lunge-up" : "lunge-down";
+                    var lunge = creature.Controller == Human ? "lunge-up" : "lunge-down";
                     card.schedule.Execute(() => card.AddToClassList(lunge)).StartingIn(20);
                     card.schedule.Execute(() => card.RemoveFromClassList(lunge)).StartingIn(300);
                 }

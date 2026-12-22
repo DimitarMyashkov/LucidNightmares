@@ -69,6 +69,12 @@ namespace LucidNightmares.Game
             Refresh();
         }
 
+        public void ToggleSoul(string id)
+        {
+            Builder.ToggleSoul(id);
+            Refresh();
+        }
+
         private void Refresh()
         {
             if (_owned != null) _ownedScroll = _owned.scrollOffset.y;
@@ -101,6 +107,16 @@ namespace LucidNightmares.Game
                 var id = card.id;
                 var button = UiKit.Button(_deck, $"{Builder.InDeck(id)} ×  {Label(card)}", () => Remove(id), "row-button");
                 button.name = $"deck-{id}";
+                button.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(card));
+            }
+
+            foreach (var soul in Builder.Souls)
+            {
+                var card = GameSession.Progress.CardOf(soul);
+                var id = soul.id;
+                var where = Builder.Carries(id) ? "extra card, comes with you" : "stays behind";
+                var button = UiKit.Button(middle, $"{card.displayName}  ·  {where}", () => ToggleSoul(id), "row-button");
+                button.name = $"soul-{id}";
                 button.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(card));
             }
 

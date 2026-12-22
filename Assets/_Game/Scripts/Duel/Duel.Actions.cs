@@ -86,6 +86,11 @@ namespace LucidNightmares.Duel
                 var targets = ChosenTargets(card.Card, EffectTiming.OnSummon, sacrifices);
                 // A creature can still be summoned when its effect has nothing to aim at.
                 if (targets == null || targets.Count == 0) targets = new List<int> { 0 };
+                // Taking a creature needs a zone for it, besides the one the summoned creature fills.
+                var room = Active.Creatures.Count(c => c == null) + sacrifices.Length - 1;
+                if (room < 1 && card.Card.Effects.Any(e =>
+                        e.timing == EffectTiming.OnSummon && e.kind == EffectKind.TakeControl))
+                    targets = new List<int> { 0 };
                 // Free zones, counting the ones the sacrifices are about to leave.
                 var zones = Enumerable.Range(0, Active.Creatures.Length)
                     .Where(z => Active.Creatures[z] == null || sacrifices.Contains(Active.Creatures[z].Id))
@@ -209,7 +214,7 @@ namespace LucidNightmares.Duel
             {
                 var given = FindCreature(id);
                 Remove(given);
-                player.Discard.Add(given.Source);
+                Players[given.Source.Owner].Discard.Add(given.Source);
                 Raise(DuelEventType.CreatureSacrificed, player.Index, given.Source);
                 TakeSanityForLostCreature(player);
             }
@@ -302,22 +307,22 @@ namespace LucidNightmares.Duel
             var attack = AttackOf(attacker);
             if (target == null)
             {
-                ChangeSanity(Players[1 - attacker.Owner], -attack);
+                ChangeSanity(Players[1 - attacker.Controller], -attack);
             }
             else if (target.Stance == Stance.Attack)
             {
                 var difference = attack - AttackOf(target);
                 if (difference > 0)
                 {
-                    DestroyCreature(target);
-                    ChangeSanity(Players[target.Owner], -difference);
-                    WonBattle(attacker, attacking: true);
+                    var fell = DestroyCreature(target);
+                    ChangeSanity(Players[target.Controller], -difference);
+                    if (fell) WonBattle(attacker, attacking: true);
                 }
                 else if (difference < 0)
                 {
-                    DestroyCreature(attacker);
-                    ChangeSanity(Players[attacker.Owner], difference);
-                    WonBattle(target, attacking: false);
+                    var fell = DestroyCreature(attacker);
+                    ChangeSanity(Players[attacker.Controller], difference);
+                    if (fell) WonBattle(target, attacking: false);
                 }
                 else
                 {
@@ -330,23 +335,23 @@ namespace LucidNightmares.Duel
                 var difference = attack - GuardOf(target);
                 if (difference > 0)
                 {
-                    DestroyCreature(target);
-                    if (Players[attacker.Owner].Rules.BreaksThroughGuard)
-                        ChangeSanity(Players[target.Owner], -difference);
+                    if (!DestroyCreature(target)) return;
+                    if (Players[attacker.Controller].Rules.BreaksThroughGuard)
+                        ChangeSanity(Players[target.Controller], -difference);
                     WonBattle(attacker, attacking: true);
                 }
-                else if (difference < 0) ChangeSanity(Players[attacker.Owner], difference);
+                else if (difference < 0) ChangeSanity(Players[attacker.Controller], difference);
             }
         }
 
         /// <summary>For a creature that destroyed the other one and is still on the board.</summary>
         private void WonBattle(Creature winner, bool attacking)
         {
-            var owner = Players[winner.Owner];
+            var owner = Players[winner.Controller];
             if (owner.Rules.AttackGainedPerBattleWin != 0)
             {
                 winner.AttackBonus += owner.Rules.AttackGainedPerBattleWin;
-                Raise(DuelEventType.StatsChanged, winner.Owner, winner.Source);
+                Raise(DuelEventType.StatsChanged, winner.Controller, winner.Source);
             }
             if (attacking && owner.Rules.AttacksAgainAfterKill)
             {

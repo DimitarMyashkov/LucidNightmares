@@ -19,6 +19,8 @@ None of this needs code.
 ## Cards, decks and difficulty
 - **Cards:** `Assets/_Game/Data/Cards`. Edit any number in the Inspector. A new card also goes into
   **Library** on the campaign.
+- **Souls:** the **Souls** list on the campaign holds each soul's three cards (whole, fraying, hollow). The
+  **Soul** field of a duel says which one winning it gives.
 - **Decks:** `Assets/_Game/Data/Decks`. 20 cards, at most 2 of each.
 - **Campaign:** `Assets/_Game/Resources/Campaign`. Acts, duels, opponent names and Sanity, reward cards.
 

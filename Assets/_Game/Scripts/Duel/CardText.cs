@@ -62,6 +62,16 @@ namespace LucidNightmares.Duel
                     return $"return {Who(e.target)} to hand";
                 case EffectKind.ChangeStance:
                     return $"change the stance of {Who(e.target)}";
+                case EffectKind.TakeControl:
+                    return e.duration == EffectDuration.Permanent
+                        ? "take an enemy creature for the rest of the duel (needs a free zone)"
+                        : "borrow an enemy creature until your turn ends (needs a free zone)";
+                case EffectKind.Recover:
+                    return "your strongest discarded creature returns to your hand";
+                case EffectKind.Shield:
+                    return "While on the board: your other creatures cannot be destroyed (you still lose Sanity)";
+                case EffectKind.Substitute:
+                    return "When another of your creatures would be destroyed, this is destroyed instead";
                 default:
                     return "";
             }

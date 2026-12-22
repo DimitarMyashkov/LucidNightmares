@@ -17,6 +17,7 @@ namespace LucidNightmares.Tests
         private int _duels;
         private bool _triedEditor;
         private bool _triedContinue;
+        private int _soulsKept;
         private readonly System.Collections.Generic.HashSet<string> _pictures =
             new System.Collections.Generic.HashSet<string>();
 
@@ -75,6 +76,8 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(3, finished.tarot.Count + finished.upgradedTarot.Count, "One pick after each act.");
             Assert.IsNotEmpty(finished.upgradedTarot);
             Assert.IsTrue(_triedEditor && _triedContinue);
+            Assert.AreEqual(2, finished.souls.Count, "Both souls were won.");
+            Debug.Log($"Souls kept after first use: {_soulsKept}.");
             Debug.Log($"The whole game was finished after {_duels} duels.");
         }
 
@@ -196,18 +199,34 @@ namespace LucidNightmares.Tests
                 yield return Picture("opening-cutscene");
             }
 
-            if (won || tutorial)
+            if (won || tutorial) yield return Aftermath(director);
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>The scene after a win, then its cards and whatever happens to a soul.</summary>
+        private IEnumerator Aftermath(NightDirector director)
+        {
+            for (var step = 0; step < 8; step++)
             {
                 Ui.FinishTalking(director.dialogue);
                 yield return null;
-                if (Ui.Find("reward-continue") != null)
+                if (Ui.Find("soul-keep") != null)
                 {
-                    yield return Picture("reward");
+                    yield return Picture("soul-choice");
+                    Ui.Press("soul-keep");
+                    _soulsKept++;
+                }
+                else if (Ui.Find("reward-continue") != null)
+                {
+                    var soul = GameSession.Progress.Data.pendingSoul != "";
+                    yield return Picture(soul ? "soul-reward" : "reward");
                     Ui.Press("reward-continue");
                 }
+                else yield break;
+                // The next step is either here or in a newly loaded scene.
+                if (director == null) yield break;
             }
-            yield return null;
-            yield return null;
         }
 
         private IEnumerator Draw()

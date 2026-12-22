@@ -19,6 +19,14 @@ namespace LucidNightmares.Game
             [Tooltip("Shows advice while playing.")] public bool tutorial;
             public string introKnot;
             public string winKnot;
+            [Tooltip("Id of the soul won here, the first time only. Empty for none.")] public string soul;
+        }
+
+        [Serializable]
+        public class Soul
+        {
+            public string id;
+            [Tooltip("The soul's card: whole, fraying, hollow.")] public List<CardAsset> stages = new List<CardAsset>();
         }
 
         [Serializable]
@@ -39,8 +47,11 @@ namespace LucidNightmares.Game
         public DeckAsset devilAgainstSpells;
         public DeckAsset devilAgainstTraps;
         public List<Act> acts = new List<Act>();
+        public List<Soul> souls = new List<Soul>();
 
         public CardAsset Card(string id) => library.Find(c => c.id == id);
+
+        public Soul FindSoul(string id) => souls.Find(s => s.id == id);
 
         public DeckAsset DevilDeck(Favourite favourite) =>
             favourite == Favourite.Spells ? devilAgainstSpells

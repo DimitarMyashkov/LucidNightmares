@@ -161,6 +161,29 @@ these on 2026-12-22.
 The game counts the creatures, spells and traps you play over all duels. The Devil then uses one of
 three decks built to answer whichever you lean on most.
 
+### Soul cards
+
+Beating Limbo's last soul, and Greed's collector (the second duel), wins their **soul** as a card. Greed's
+comes a duel early so it has a duel left in which to fade, and the collector still gives the usual card too.
+Dimitar approved the powers on 2026-12-22. The stats below are Claude's.
+
+| Soul | Card | Whole | Fraying | Hollow |
+|---|---|---|---|---|
+| Limbo: protects your own | Lv4 4/4 | While it is on the board, your other creatures cannot be destroyed | When another of your creatures would be destroyed, the soul is destroyed instead | When it is destroyed, your strongest discarded creature returns to your hand |
+| Greed: takes what is theirs | Lv4 4/3 | When summoned, take an enemy creature for the rest of the duel | When summoned, borrow an enemy creature until your turn ends | When summoned, your opponent throws away one card |
+
+- A soul is an **extra card**: the deck is 20 cards plus the souls that come along. At the card desk a soul
+  can be left behind.
+- Only **won** duels in which you summoned it count, so retrying a lost night costs nothing.
+- After the first such duel you **free** it (the card is gone) or **keep** it (it frays).
+- A kept soul turns hollow after the next one, and is destroyed after the one after that. It can never be
+  freed, and it is not won again.
+- A creature saved from destruction keeps its place, but the battle's Sanity loss still happens.
+- A taken creature needs a free zone, moves over in Attack stance and may attack at once. When it leaves
+  the board it goes to its owner's discard pile or hand.
+- The endings that depend on freeing and keeping souls are not built yet; the game only records which
+  happened.
+
 ## 10. Notes for the code (duel engine)
 
 - Plain C#, no `UnityEngine`, so it can be tested without opening scenes.

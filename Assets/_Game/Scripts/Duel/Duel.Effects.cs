@@ -58,6 +58,9 @@ namespace LucidNightmares.Duel
                 case EffectKind.Discard:
                     DiscardRandom(effect.target == EffectTarget.You ? you : opponent, effect.amount);
                     return;
+                case EffectKind.Recover:
+                    Recover(you, source);
+                    return;
             }
 
             foreach (var creature in CreatureTargets(source, controller, effect.target, chosenId, triggerId))
@@ -75,18 +78,21 @@ namespace LucidNightmares.Duel
                             creature.TempAttack += effect.amount;
                             creature.TempGuard += effect.guardAmount;
                         }
-                        Raise(DuelEventType.StatsChanged, creature.Owner, creature.Source);
+                        Raise(DuelEventType.StatsChanged, creature.Controller, creature.Source);
                         break;
                     case EffectKind.Destroy:
                         DestroyCreature(creature);
                         break;
                     case EffectKind.ReturnToHand:
                         Remove(creature);
-                        Players[creature.Owner].Hand.Add(creature.Source);
-                        Raise(DuelEventType.ReturnedToHand, creature.Owner, creature.Source);
+                        Players[creature.Source.Owner].Hand.Add(creature.Source);
+                        Raise(DuelEventType.ReturnedToHand, creature.Source.Owner, creature.Source);
                         break;
                     case EffectKind.ChangeStance:
                         Flip(creature);
+                        break;
+                    case EffectKind.TakeControl:
+                        TakeControl(creature, controller, effect.duration == EffectDuration.Permanent);
                         break;
                 }
             }
@@ -209,26 +215,98 @@ namespace LucidNightmares.Duel
         private void Flip(Creature creature)
         {
             creature.Stance = creature.Stance == Stance.Attack ? Stance.Guard : Stance.Attack;
-            Raise(DuelEventType.StanceChanged, creature.Owner, creature.Source, amount: (int)creature.Stance);
+            Raise(DuelEventType.StanceChanged, creature.Controller, creature.Source, amount: (int)creature.Stance);
         }
 
         private void Remove(Creature creature)
         {
-            var zones = Players[creature.Owner].Creatures;
+            var zones = Players[creature.Controller].Creatures;
             var zone = Array.IndexOf(zones, creature);
             if (zone >= 0) zones[zone] = null;
         }
 
-        private void DestroyCreature(Creature creature)
+        /// <returns>False when something kept the creature on the board.</returns>
+        private bool DestroyCreature(Creature creature)
         {
-            if (FindCreature(creature.Id) != creature) return;
+            if (FindCreature(creature.Id) != creature) return false;
+
+            var side = Players[creature.Controller];
+            if (OtherWith(side, creature, EffectKind.Shield) != null)
+            {
+                Raise(DuelEventType.CreatureSaved, creature.Controller, creature.Source);
+                return false;
+            }
+            var substitute = OtherWith(side, creature, EffectKind.Substitute);
+            if (substitute != null)
+            {
+                Raise(DuelEventType.CreatureSaved, creature.Controller, creature.Source);
+                Discard(substitute);
+                return false;
+            }
+            Discard(creature);
+            return true;
+        }
+
+        private static Creature OtherWith(Duelist side, Creature than, EffectKind kind) =>
+            side.CreaturesOnBoard.FirstOrDefault(c => c != than && c.Card.Effects.Any(e =>
+                e.timing == EffectTiming.Continuous && e.kind == kind));
+
+        /// <summary>A destroyed creature leaves the board for its owner's discard pile.</summary>
+        private void Discard(Creature creature)
+        {
+            var side = Players[creature.Controller];
+            Remove(creature);
+            Players[creature.Source.Owner].Discard.Add(creature.Source);
+            Raise(DuelEventType.CreatureDestroyed, creature.Controller, creature.Source);
+            LoseTopCards(side, side.Rules.CardsLostPerDestroyedCreature);
+            TakeSanityForLostCreature(side);
+            QueueEffects(creature.Source, creature.Controller, EffectTiming.OnDestroyed, 0, 0);
+        }
+
+        /// <summary>The creature moves over in Attack stance, ready to fight. Needs a free zone.</summary>
+        private void TakeControl(Creature creature, int controller, bool forGood)
+        {
+            var zone = Array.IndexOf(Players[controller].Creatures, null);
+            if (zone < 0 || creature.Controller == controller) return;
 
             Remove(creature);
-            Players[creature.Owner].Discard.Add(creature.Source);
-            Raise(DuelEventType.CreatureDestroyed, creature.Owner, creature.Source);
-            LoseTopCards(Players[creature.Owner], Players[creature.Owner].Rules.CardsLostPerDestroyedCreature);
-            TakeSanityForLostCreature(Players[creature.Owner]);
-            QueueEffects(creature.Source, creature.Owner, EffectTiming.OnDestroyed, 0, 0);
+            creature.Controller = controller;
+            creature.Stance = Stance.Attack;
+            creature.HasAttacked = false;
+            creature.StanceChanged = false;
+            creature.ReturnsAtTurnEnd = !forGood;
+            Players[controller].Creatures[zone] = creature;
+            Raise(DuelEventType.ControlChanged, controller, creature.Source);
+        }
+
+        private void ReturnBorrowed()
+        {
+            foreach (var creature in Players.SelectMany(p => p.CreaturesOnBoard).Where(c => c.ReturnsAtTurnEnd).ToList())
+            {
+                var owner = Players[creature.Source.Owner];
+                Remove(creature);
+                creature.ReturnsAtTurnEnd = false;
+                creature.Controller = owner.Index;
+                var zone = Array.IndexOf(owner.Creatures, null);
+                if (zone >= 0) owner.Creatures[zone] = creature;
+                else owner.Hand.Add(creature.Source);
+                Raise(DuelEventType.ControlChanged, owner.Index, creature.Source, amount: 1);
+            }
+        }
+
+        private void Recover(Duelist player, CardInstance source)
+        {
+            // The strongest, and of equals the one discarded last.
+            var found = player.Discard
+                .Where(c => c != source && c.Card.Type == CardType.Creature)
+                .Reverse<CardInstance>()
+                .OrderByDescending(c => c.Card.Attack + c.Card.Guard)
+                .FirstOrDefault();
+            if (found == null) return;
+
+            player.Discard.Remove(found);
+            player.Hand.Add(found);
+            Raise(DuelEventType.ReturnedToHand, player.Index, found);
         }
     }
 }

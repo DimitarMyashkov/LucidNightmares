@@ -18,12 +18,12 @@ namespace LucidNightmares.Tests
             .ToArray();
 
         [Test]
-        public void ThereAreThirtyCardsOfAllFourTypesWithArtAndUniqueIds()
+        public void EveryCardHasArtAndAUniqueIdAndAllFourTypesExist()
         {
             var cards = AllCards();
 
-            Assert.AreEqual(30, cards.Length);
-            Assert.AreEqual(30, cards.Select(c => c.id).Distinct().Count());
+            Assert.AreEqual(36, cards.Length, "Thirty cards, and two souls at three stages.");
+            Assert.AreEqual(36, cards.Select(c => c.id).Distinct().Count());
             Assert.AreEqual(4, cards.Select(c => c.type).Distinct().Count());
             Assert.IsTrue(cards.All(c => c.art != null));
         }

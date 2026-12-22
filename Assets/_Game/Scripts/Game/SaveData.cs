@@ -13,6 +13,24 @@ namespace LucidNightmares.Game
         public int count;
     }
 
+    public enum SoulFate { Held, Freed, Destroyed }
+
+    /// <summary>What has happened to a soul the player has won. It stays on record, so it is won only once.</summary>
+    [Serializable]
+    public class SoulState
+    {
+        public string id;
+        /// <summary>0 is whole; each won duel that uses a kept soul moves it on.</summary>
+        public int stage;
+        /// <summary>Set by choosing to keep it. It can never be freed after that.</summary>
+        public bool kept;
+        /// <summary>It has been used for the first time and is waiting for the player to decide.</summary>
+        public bool choosing;
+        /// <summary>Whether it comes along as an extra card.</summary>
+        public bool inDeck = true;
+        public SoulFate fate;
+    }
+
     /// <summary>Everything that is kept between play sessions.</summary>
     [Serializable]
     public class SaveData
@@ -38,6 +56,13 @@ namespace LucidNightmares.Game
         public string inkState = "";
         public List<string> items = new List<string>();
         public List<string> seenKnots = new List<string>();
+        public List<SoulState> souls = new List<SoulState>();
+        // What the last win still has to show. Saved, so quitting does not skip it.
+        public string pendingKnot = "";
+        public string pendingReward = "";
+        public string pendingSoul = "";
+        /// <summary>Souls that have just faded or been destroyed.</summary>
+        public List<string> pendingFaded = new List<string>();
 
         public static int Count(List<CardCount> list, string id) => list.Find(c => c.id == id)?.count ?? 0;
 

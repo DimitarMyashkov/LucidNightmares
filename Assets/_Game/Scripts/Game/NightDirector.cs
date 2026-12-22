@@ -16,7 +16,6 @@ namespace LucidNightmares.Game
         public static int SeedOverride;
 
         private Campaign.Encounter _encounter;
-        private CardAsset _won;
         private bool _waking;
 
         private void Start()
@@ -25,6 +24,13 @@ namespace LucidNightmares.Game
             if (!GameSession.Active) return;
 
             var progress = GameSession.Progress;
+            // Left between a win and what comes after it: carry on from there.
+            if (progress.HasAftermath)
+            {
+                Aftermath();
+                return;
+            }
+
             var act = progress.Act;
             _encounter = progress.Encounter;
 
@@ -67,7 +73,11 @@ namespace LucidNightmares.Game
 
             var progress = GameSession.Progress;
             progress.Data.playstyle.Add(screen.ThisDuel);
-            if (won) _won = progress.Win();
+            if (won)
+            {
+                progress.FadeSouls(screen.Summoned);
+                progress.Win();
+            }
             else progress.Lose();
             GameSession.Save();
         }
@@ -81,12 +91,38 @@ namespace LucidNightmares.Game
                 _waking = true;
                 return;
             }
-            if (!won)
+            if (won) Aftermath();
+            else GameSession.GoToCurrentScene();
+        }
+
+        /// <summary>
+        /// Everything a win still owes the player: its scene, its cards and what happens to any soul.
+        /// Each step is saved as it is done.
+        /// </summary>
+        private void Aftermath()
+        {
+            var progress = GameSession.Progress;
+            var data = progress.Data;
+            if (data.pendingKnot != "")
             {
-                GameSession.GoToCurrentScene();
-                return;
+                // With no duel behind it, the scene plays on black.
+                if (screen.Duel == null) UiKit.Box(UiKit.Root(reward, styles), "sleep-screen");
+                dialogue.Play(data.pendingKnot, () =>
+                {
+                    data.pendingKnot = "";
+                    Next();
+                });
             }
-            dialogue.Play(_encounter.winKnot, ShowReward);
+            else if (data.pendingSoul != "" || data.pendingReward != "") ShowReward();
+            else if (data.pendingFaded.Count > 0) ShowFaded();
+            else if (progress.SoulToChoose != null) ShowChoice(progress.SoulToChoose);
+            else GameSession.GoToCurrentScene();
+        }
+
+        private void Next()
+        {
+            GameSession.Save();
+            Aftermath();
         }
 
         /// <summary>Back through the tunnel, eyes open on the name of the game.</summary>
@@ -130,26 +166,79 @@ namespace LucidNightmares.Game
         {
             var progress = GameSession.Progress;
             progress.Data.playstyle.Add(screen.ThisDuel);
-            _won = progress.Win();
-            GameSession.Save();
-            ShowReward();
+            progress.Win();
+            // This win's scene is the one that has just played.
+            progress.Data.pendingKnot = "";
+            Next();
         }
 
         private void ShowReward()
         {
-            if (_won == null)
+            var progress = GameSession.Progress;
+            var data = progress.Data;
+            var card = progress.Campaign.Card(data.pendingReward);
+            var soul = data.souls.Find(s => s.id == data.pendingSoul);
+
+            var panel = CardPanel(soul != null ? "A soul is yours" : "A new card is yours",
+                soul != null ? progress.CardOf(soul) : card);
+            if (soul != null)
             {
-                GameSession.GoToCurrentScene();
-                return;
+                UiKit.Text(panel, "It comes with you as an extra card. You can leave it out at the card desk.", "note");
+                if (card != null) UiKit.Text(panel, $"You also win {card.displayName}.", "note");
+            }
+            UiKit.Button(panel, "Continue", () =>
+            {
+                data.pendingSoul = data.pendingReward = "";
+                Next();
+            }).name = "reward-continue";
+        }
+
+        private void ShowFaded()
+        {
+            var progress = GameSession.Progress;
+            var data = progress.Data;
+            var soul = data.souls.Find(s => s.id == data.pendingFaded[0]);
+            var card = progress.CardOf(soul);
+            var gone = soul.fate == SoulFate.Destroyed;
+
+            var panel = CardPanel(gone ? "A soul is destroyed" : "A soul has faded", card);
+            if (gone) UiKit.Text(panel, "It had nothing left to give. The card is gone.", "curse");
+            UiKit.Button(panel, "Continue", () =>
+            {
+                data.pendingFaded.RemoveAt(0);
+                Next();
+            }).name = "reward-continue";
+        }
+
+        private void ShowChoice(SoulState soul)
+        {
+            var progress = GameSession.Progress;
+            var stages = progress.Campaign.FindSoul(soul.id).stages;
+
+            var panel = CardPanel("Free this soul, or keep it?", progress.CardOf(soul));
+            UiKit.Text(panel, "Free it: the card is gone, and the soul goes home.", "boon");
+            UiKit.Text(panel, "Keep it: it can never be freed, and its power fades to this.", "curse");
+            UiKit.Text(panel, Duel.CardText.Describe(stages[1].ToDefinition()), "note");
+
+            void Choose(bool keep)
+            {
+                progress.ChooseSoul(soul.id, keep);
+                Next();
             }
 
+            UiKit.Button(panel, "Free the soul", () => Choose(false)).name = "soul-free";
+            UiKit.Button(panel, "Keep it", () => Choose(true)).name = "soul-keep";
+        }
+
+        private VisualElement CardPanel(string heading, CardAsset card)
+        {
             var root = UiKit.Root(reward, styles);
             var panel = UiKit.Box(root, "menu");
-            UiKit.Text(panel, "A new card is yours", "heading");
-            UiKit.Box(panel, "tarot-art").style.backgroundImage = new StyleBackground(_won.art);
-            UiKit.Text(panel, _won.displayName, "boon");
-            UiKit.Text(panel, Duel.CardText.Describe(_won.ToDefinition()), "note");
-            UiKit.Button(panel, "Continue", GameSession.GoToCurrentScene).name = "reward-continue";
+            UiKit.Text(panel, heading, "heading");
+            UiKit.Box(panel, "tarot-art").style.backgroundImage = new StyleBackground(card.art);
+            UiKit.Text(panel, card.displayName, "boon");
+            UiKit.Text(panel, Duel.CardText.Describe(card.ToDefinition()), "note");
+            return panel;
         }
     }
 }

@@ -4,6 +4,7 @@ using LucidNightmares.Duel;
 using LucidNightmares.Game;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace LucidNightmares.Tests
 {
@@ -362,6 +363,123 @@ namespace LucidNightmares.Tests
             Assert.AreEqual(1, SaveData.Count(data.deck, "sore_loser"));
             Assert.AreEqual(0, SaveData.Count(data.deck, "night_light"));
             Assert.IsFalse(new DeckBuilder(data).CanAdd("sore_loser"), "Only one copy is owned.");
+        }
+
+        // ---------------------------------------------------------------- Souls
+
+        /// <summary>Wins one duel of the night, counted from 0, in an act.</summary>
+        private static void WinDuel(CampaignProgress progress, int act, int encounter)
+        {
+            progress.Data.act = act;
+            progress.Data.encounter = encounter;
+            progress.Data.stage = Stage.Night;
+            progress.Win();
+        }
+
+        private static CampaignProgress WithTheLimboSoul()
+        {
+            var progress = NewGame();
+            WinDuel(progress, 1, 2);
+            return progress;
+        }
+
+        private static bool Carries(CampaignProgress progress, string cardId) =>
+            progress.PlayerDeck().Any(c => c.Id == cardId);
+
+        private static void UseInAWonDuel(CampaignProgress progress) =>
+            progress.FadeSouls(new[] { progress.CardOf(progress.Data.souls[0]).id });
+
+        [Test]
+        public void ASoulIsWonOnceAndComesAsAnExtraCard()
+        {
+            var progress = WithTheLimboSoul();
+            Assert.AreEqual("limbo", progress.Data.pendingSoul);
+            Assert.AreEqual("", progress.Data.pendingReward, "The soul is the whole reward in Limbo.");
+
+            WinDuel(progress, 1, 2);
+
+            Assert.AreEqual(1, progress.Data.souls.Count);
+            Assert.AreEqual(21, progress.PlayerDeck().Count);
+            Assert.IsTrue(Carries(progress, "soul_limbo_1"));
+        }
+
+        [Test]
+        public void GreedGivesItsSoulAndItsUsualCard()
+        {
+            var progress = NewGame();
+
+            WinDuel(progress, 2, 1);
+
+            Assert.AreEqual("greed", progress.Data.pendingSoul);
+            Assert.AreEqual("sleep_talking", progress.Data.pendingReward);
+        }
+
+        [Test]
+        public void AKeptSoulFadesWithEachWonDuelThatUsesItAndIsThenDestroyed()
+        {
+            var progress = WithTheLimboSoul();
+            var soul = progress.Data.souls[0];
+
+            progress.FadeSouls(new string[0]);
+            Assert.IsNull(progress.SoulToChoose, "Unused, it stays as it is.");
+
+            UseInAWonDuel(progress);
+            Assert.AreSame(soul, progress.SoulToChoose);
+            progress.ChooseSoul("limbo", keep: true);
+            Assert.IsTrue(Carries(progress, "soul_limbo_2"));
+
+            UseInAWonDuel(progress);
+            Assert.IsTrue(Carries(progress, "soul_limbo_3"));
+
+            UseInAWonDuel(progress);
+            Assert.AreEqual(SoulFate.Destroyed, soul.fate);
+            Assert.AreEqual(20, progress.PlayerDeck().Count);
+            WinDuel(progress, 1, 2);
+            Assert.AreEqual(1, progress.Data.souls.Count, "A destroyed soul is not won again.");
+        }
+
+        [Test]
+        public void AFreedSoulIsGoneAndTheDeckStaysLegal()
+        {
+            var progress = WithTheLimboSoul();
+            UseInAWonDuel(progress);
+
+            progress.ChooseSoul("limbo", keep: false);
+
+            Assert.AreEqual(SoulFate.Freed, progress.Data.souls[0].fate);
+            var again = new CampaignProgress(Campaign,
+                JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(progress.Data)));
+            Assert.AreEqual(20, again.PlayerDeck().Count);
+            CollectionAssert.IsEmpty(DeckValidator.Validate(again.PlayerDeck(), new DuelRules()));
+        }
+
+        [Test]
+        public void ASoulCanBeLeftAtHome()
+        {
+            var progress = WithTheLimboSoul();
+            var builder = new DeckBuilder(progress.Data);
+
+            builder.ToggleSoul("limbo");
+            Assert.IsTrue(Carries(progress, "soul_limbo_1"), "Nothing changes before saving.");
+            Assert.IsTrue(builder.Commit());
+
+            Assert.AreEqual(20, progress.PlayerDeck().Count);
+        }
+
+        [Test]
+        public void WhatAWinStillOwesSurvivesTheSaveAndAnOldSaveOwesNothing()
+        {
+            var progress = WithTheLimboSoul();
+
+            var again = new CampaignProgress(Campaign,
+                JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(progress.Data)));
+
+            Assert.AreEqual("limbo_3_win", again.Data.pendingKnot);
+            Assert.AreEqual("limbo", again.Data.pendingSoul);
+            Assert.IsTrue(again.HasAftermath);
+            var old = new CampaignProgress(Campaign, JsonUtility.FromJson<SaveData>("{\"version\":1}"));
+            Assert.IsFalse(old.HasAftermath);
+            Assert.IsEmpty(old.Data.souls);
         }
     }
 }

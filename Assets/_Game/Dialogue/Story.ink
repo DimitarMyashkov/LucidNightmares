@@ -117,6 +117,7 @@ In them, you just feel that if you lose, something very bad will happen.
 -> END
 === greed_2_win ===
 (Placeholder) The collector is beaten.
+(Placeholder) Their soul turns into a card.
 -> END
 === greed_3_intro ===
 (Placeholder) Another soul appears.

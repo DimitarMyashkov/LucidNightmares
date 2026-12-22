@@ -10,7 +10,19 @@ namespace LucidNightmares.Duel
     /// <summary>When an effect happens. OnPlay is used by spells and traps.</summary>
     public enum EffectTiming { OnPlay, OnSummon, OnDestroyed, OnAttack, OnAttacked, TurnStart, Continuous }
 
-    public enum EffectKind { Damage, Heal, Draw, Discard, ModifyStats, Destroy, ReturnToHand, ChangeStance }
+    /// <summary>Cards store these as numbers, so new kinds go at the end.</summary>
+    public enum EffectKind
+    {
+        Damage, Heal, Draw, Discard, ModifyStats, Destroy, ReturnToHand, ChangeStance,
+        /// <summary>The target joins your side: for good, or until the turn ends.</summary>
+        TakeControl,
+        /// <summary>Your strongest discarded creature returns to your hand.</summary>
+        Recover,
+        /// <summary>Continuous: your other creatures cannot be destroyed.</summary>
+        Shield,
+        /// <summary>Continuous: this is destroyed in place of another creature of yours.</summary>
+        Substitute
+    }
 
     /// <summary>Who or what an effect applies to, seen from the card's controller.</summary>
     public enum EffectTarget

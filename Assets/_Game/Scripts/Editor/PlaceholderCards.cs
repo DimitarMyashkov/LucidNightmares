@@ -89,6 +89,21 @@ namespace LucidNightmares.EditorTools
                 TrapTrigger.EnemyPlaysSpell,
                 E(EffectTiming.OnPlay, EffectKind.Damage, EffectTarget.Opponent, 2));
 
+            // Each soul's card at its three stages: the same creature, with a different and weaker power.
+            Soul("soul_limbo_1", "Soul of Limbo", 4, 4, 1f,
+                E(EffectTiming.Continuous, EffectKind.Shield, EffectTarget.You));
+            Soul("soul_limbo_2", "Soul of Limbo, fraying", 4, 4, 0.7f,
+                E(EffectTiming.Continuous, EffectKind.Substitute, EffectTarget.You));
+            Soul("soul_limbo_3", "Soul of Limbo, hollow", 4, 4, 0.45f,
+                E(EffectTiming.OnDestroyed, EffectKind.Recover, EffectTarget.You, 1));
+            Soul("soul_greed_1", "Soul of Greed", 4, 3, 1f,
+                new CardEffect(EffectTiming.OnSummon, EffectKind.TakeControl, EffectTarget.ChosenEnemyCreature, 0, 0,
+                    EffectDuration.Permanent));
+            Soul("soul_greed_2", "Soul of Greed, fraying", 4, 3, 0.7f,
+                E(EffectTiming.OnSummon, EffectKind.TakeControl, EffectTarget.ChosenEnemyCreature));
+            Soul("soul_greed_3", "Soul of Greed, hollow", 4, 3, 0.45f,
+                E(EffectTiming.OnSummon, EffectKind.Discard, EffectTarget.Opponent, 1));
+
             Deck("starter", "The Champion's Deck",
                 ("candle_wisp", 2), ("hollow_usher", 2), ("lost_umpire", 1), ("weeping_lantern", 1),
                 ("paper_shade", 2), ("drowsy_bailiff", 1), ("night_mare", 2), ("mirror_duelist", 1),
@@ -149,6 +164,18 @@ namespace LucidNightmares.EditorTools
             Save(id, name, CardType.Creature, flavor, TrapTrigger.None, CreatureColor, effects, card =>
             {
                 card.level = level;
+                card.attack = attack;
+                card.guard = guard;
+            });
+        }
+
+        private static void Soul(string id, string name, int attack, int guard, float strength,
+            params CardEffect[] effects)
+        {
+            var colour = Color.Lerp(new Color32(74, 70, 82, 255), new Color32(190, 170, 235, 255), strength);
+            Save(id, name, CardType.Creature, "", TrapTrigger.None, colour, effects, card =>
+            {
+                card.level = 4;
                 card.attack = attack;
                 card.guard = guard;
             });

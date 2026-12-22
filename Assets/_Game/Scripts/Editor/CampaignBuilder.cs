@@ -63,7 +63,37 @@ namespace LucidNightmares.EditorTools
             devil.duelMusic = "DuelDevil";
 
             campaign.acts = new List<Campaign.Act> { prologue, limbo, greed, devil };
+            AddSouls(campaign);
             AssetDatabase.CreateAsset(campaign, CampaignPath);
+        }
+
+        /// <summary>Gives a campaign that has no souls the two of them, and says which duels win them.</summary>
+        public static void AddSouls(Campaign campaign)
+        {
+            if (campaign.souls.Count > 0) return;
+
+            foreach (var id in new[] { "limbo", "greed" })
+            {
+                var soul = new Campaign.Soul
+                {
+                    id = id,
+                    stages = Enumerable.Range(1, 3).Select(stage => Card($"soul_{id}_{stage}")).ToList()
+                };
+                campaign.souls.Add(soul);
+                campaign.library.AddRange(soul.stages.Where(card => !campaign.library.Contains(card)));
+            }
+
+            foreach (var encounter in campaign.acts.SelectMany(act => act.encounters))
+            {
+                // Limbo's last soul is the whole reward. Greed's comes a duel early, so it can still fade.
+                if (encounter.winKnot == "limbo_3_win")
+                {
+                    encounter.soul = "limbo";
+                    encounter.reward = null;
+                }
+                if (encounter.winKnot == "greed_2_win") encounter.soul = "greed";
+            }
+            EditorUtility.SetDirty(campaign);
         }
 
         private static Campaign.Act Act(string title, string scene, Circle circle, params Campaign.Encounter[] duels) =>

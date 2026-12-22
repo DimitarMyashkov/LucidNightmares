@@ -44,6 +44,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 970558460b629069389634698788edcf, type: 2}
   - {fileID: 11400000, guid: 28d8a97f79d8aa6efac7aea599f1038f, type: 2}
   - {fileID: 11400000, guid: 038430a5f793ed01bb0f2b6db9843cda, type: 2}
+  - {fileID: 11400000, guid: ce54f127cb4888d72b6b764daeafed72, type: 2}
+  - {fileID: 11400000, guid: ac01a829deec6438f872c66828b029be, type: 2}
+  - {fileID: 11400000, guid: d79b6b811bd4eb591827f04e663daf92, type: 2}
+  - {fileID: 11400000, guid: 295093debea0ee7609c282b99a23119f, type: 2}
+  - {fileID: 11400000, guid: b5153b5d441ad7845b112694388b76f5, type: 2}
+  - {fileID: 11400000, guid: c9d8c0e640a7d2b848d8529d85b9d969, type: 2}
   devilAgainstCreatures: {fileID: 11400000, guid: 22936c4509c325dfba98507a88de474a, type: 2}
   devilAgainstSpells: {fileID: 11400000, guid: 200f1ef7c50929c03a82b3b547f4e4aa, type: 2}
   devilAgainstTraps: {fileID: 11400000, guid: 249411a81ca15a71d95ff6c19fd8b38c, type: 2}
@@ -62,6 +68,7 @@ MonoBehaviour:
       tutorial: 1
       introKnot: 
       winKnot: prologue_1_win
+      soul: 
   - title: 'Act I: Limbo'
     dayScene: DayLimbo
     circle: 1
@@ -76,6 +83,7 @@ MonoBehaviour:
       tutorial: 0
       introKnot: limbo_1_intro
       winKnot: limbo_1_win
+      soul: 
     - opponentName: A wanderer
       deck: {fileID: 11400000, guid: 9616ad84a2ef0912ba85990251b17f3b, type: 2}
       reward: {fileID: 11400000, guid: 970558460b629069389634698788edcf, type: 2}
@@ -83,13 +91,15 @@ MonoBehaviour:
       tutorial: 0
       introKnot: limbo_2_intro
       winKnot: limbo_2_win
+      soul: 
     - opponentName: A lost soul
       deck: {fileID: 11400000, guid: 3aacdeb51e046a76293ae25bc7dea451, type: 2}
-      reward: {fileID: 11400000, guid: 31fba34a81326940388062ca712df468, type: 2}
+      reward: {fileID: 0}
       opponentSanity: 18
       tutorial: 0
       introKnot: limbo_3_intro
       winKnot: limbo_3_win
+      soul: limbo
   - title: 'Act II: Greed'
     dayScene: DayGreed
     circle: 2
@@ -104,6 +114,7 @@ MonoBehaviour:
       tutorial: 0
       introKnot: greed_1_intro
       winKnot: greed_1_win
+      soul: 
     - opponentName: A collector
       deck: {fileID: 11400000, guid: 6a06a50df3335ae05b4b03ed367c69a0, type: 2}
       reward: {fileID: 11400000, guid: e964a1ecf3e5a75dd81564c332421b14, type: 2}
@@ -111,6 +122,7 @@ MonoBehaviour:
       tutorial: 0
       introKnot: greed_2_intro
       winKnot: greed_2_win
+      soul: greed
     - opponentName: A greedy soul
       deck: {fileID: 11400000, guid: 76e827130481173b1b1011747271355e, type: 2}
       reward: {fileID: 11400000, guid: 5a75b4900e11c9838acf32b691f5d29d, type: 2}
@@ -118,6 +130,7 @@ MonoBehaviour:
       tutorial: 0
       introKnot: greed_3_intro
       winKnot: greed_3_win
+      soul: 
   - title: 'Finale: The Devil'
     dayScene: DayDevil
     circle: 0
@@ -132,3 +145,15 @@ MonoBehaviour:
       tutorial: 0
       introKnot: devil_1_intro
       winKnot: devil_1_win
+      soul: 
+  souls:
+  - id: limbo
+    stages:
+    - {fileID: 11400000, guid: ce54f127cb4888d72b6b764daeafed72, type: 2}
+    - {fileID: 11400000, guid: ac01a829deec6438f872c66828b029be, type: 2}
+    - {fileID: 11400000, guid: d79b6b811bd4eb591827f04e663daf92, type: 2}
+  - id: greed
+    stages:
+    - {fileID: 11400000, guid: 295093debea0ee7609c282b99a23119f, type: 2}
+    - {fileID: 11400000, guid: b5153b5d441ad7845b112694388b76f5, type: 2}
+    - {fileID: 11400000, guid: c9d8c0e640a7d2b848d8529d85b9d969, type: 2}

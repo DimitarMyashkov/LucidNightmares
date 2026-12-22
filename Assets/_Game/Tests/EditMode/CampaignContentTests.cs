@@ -88,7 +88,14 @@ namespace LucidNightmares.Tests
             var scenes = EditorBuildSettings.scenes.Select(s => System.IO.Path.GetFileNameWithoutExtension(s.path)).ToList();
 
             Assert.AreEqual(4, Campaign.acts.Count);
-            Assert.AreEqual(30, Campaign.library.Count);
+            Assert.AreEqual(36, Campaign.library.Count);
+            foreach (var soul in Campaign.souls)
+            {
+                Assert.AreEqual(3, soul.stages.Count, soul.id);
+                CollectionAssert.IsSubsetOf(soul.stages, Campaign.library, soul.id);
+            }
+            CollectionAssert.AreEquivalent(new[] { "limbo", "greed" },
+                Campaign.acts.SelectMany(a => a.encounters).Select(e => e.soul).Where(s => !string.IsNullOrEmpty(s)));
             foreach (var act in Campaign.acts)
             {
                 CollectionAssert.Contains(scenes, act.dayScene);
