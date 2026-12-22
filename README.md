@@ -53,6 +53,8 @@ Lucid Nightmares: Devil's Hand, copyright (C) 2026 the Lucid Nightmares team. Th
 GNU General Public License, version 3 (`LICENSE`). Third-party parts keep their own licences.
 
 ## Change log
+- **2026-12-22:** The deal with the devil is now revealed after Limbo's last soul (placeholder lines).
+  Tests: 104 EditMode and 19 PlayMode passed.
 - **2026-12-22:** The card game is called Vigil. Saved changes to `Story.ink` now reach the game.
   Tests: 104 EditMode and 19 PlayMode passed.
 - **2026-12-22:** New opening: "Close your eyes", the tutorial as a dream, waking to the title, and the
