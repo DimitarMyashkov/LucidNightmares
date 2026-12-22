@@ -523,9 +523,9 @@ namespace LucidNightmares.Game
             }
             if (buttons.Count == 0) return;
 
-            var row = Box(place, "card-buttons");
-            row.pickingMode = PickingMode.Ignore;
-            foreach (var (name, text, clicked) in buttons) UiKit.Button(row, text, clicked).name = name;
+            var stack = Box(place, "card-buttons");
+            stack.pickingMode = PickingMode.Ignore;
+            foreach (var (name, text, clicked) in buttons) UiKit.Button(stack, text, clicked).name = name;
         }
 
         private void ShowDetail(CardDefinition card)

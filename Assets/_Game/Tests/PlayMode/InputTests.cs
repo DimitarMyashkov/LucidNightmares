@@ -209,6 +209,9 @@ namespace LucidNightmares.Tests
             yield return null;
             Assert.LessOrEqual(button.worldBound.yMax, root.Q($"creature-{card.Id}").worldBound.yMin + 1f,
                 "The button should sit above the card.");
+            var text = button.Q<Button>().MeasureTextSize("Attack directly", 0, VisualElement.MeasureMode.Undefined,
+                0, VisualElement.MeasureMode.Undefined);
+            Assert.Less(text.x, button.contentRect.width, "Attack directly has to fit on its button.");
             yield return Screenshots.Save("duel_direct_attack", document);
 
             var sanity = fiend.Sanity;

@@ -88,7 +88,12 @@ namespace LucidNightmares.Tests
             var left = buttons.Min(b => b.worldBound.xMin);
             var right = buttons.Max(b => b.worldBound.xMax);
             Assert.That(buttons.Max(b => b.worldBound.yMax), Is.LessThanOrEqualTo(card.yMin + 1), cardName);
-            Assert.That(buttons.Min(b => b.worldBound.yMax), Is.GreaterThan(card.yMin - 40), cardName);
+            Assert.That(buttons.Max(b => b.worldBound.yMax), Is.GreaterThan(card.yMin - 10), cardName);
+            foreach (var button in buttons)
+                Assert.That(button.worldBound.width, Is.EqualTo(buttons[0].worldBound.width).Within(1.5f), cardName);
+            for (var i = 1; i < buttons.Count; i++)
+                Assert.That(buttons[i].worldBound.yMin, Is.GreaterThanOrEqualTo(buttons[i - 1].worldBound.yMax - 1),
+                    "Two buttons should stand one above the other.");
             Assert.That((left + right) / 2, Is.EqualTo(card.center.x).Within(4), cardName);
             Assert.That(left, Is.GreaterThanOrEqualTo(root.worldBound.xMin), cardName);
         }

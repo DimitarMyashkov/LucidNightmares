@@ -26,9 +26,10 @@ Label { color: rgb(222, 214, 238); white-space: normal; margin: 0; padding: 0; }
 .middle { flex-direction: row; justify-content: space-between; align-items: center; height: 44px; }
 /* Just above the card, including the lift a selected card gets. */
 .card-buttons {
-    position: absolute; bottom: 188px; left: -60px; right: -60px; flex-direction: row; justify-content: center;
+    position: absolute; bottom: 188px; left: -60px; right: -60px; align-items: center;
 }
-.card-buttons > .button { margin: 0 3px; padding: 3px 12px; font-size: 18px; flex-shrink: 0; }
+/* One width for all of them, made to fit the longest: Attack directly. */
+.card-buttons > .button { width: 140px; margin: 3px 0 0 0; padding: 3px 0; font-size: 18px; flex-shrink: 0; }
 .status { font-size: 20px; }
 .turn-buttons { flex-direction: row; }
 
