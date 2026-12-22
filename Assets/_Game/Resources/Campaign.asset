@@ -55,12 +55,12 @@ MonoBehaviour:
     devil: 0
     duelMusic: Duel
     encounters:
-    - opponentName: The rival
+    - opponentName: A masked opponent
       deck: {fileID: 11400000, guid: 405b1ea549245c451b2e8ef963ff3128, type: 2}
       reward: {fileID: 11400000, guid: ad98c54b225f9e7f69ed537fb3d5b571, type: 2}
       opponentSanity: 8
       tutorial: 1
-      introKnot: prologue_1_intro
+      introKnot: 
       winKnot: prologue_1_win
   - title: 'Act I: Limbo'
     dayScene: DayLimbo

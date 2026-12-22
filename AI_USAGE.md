@@ -39,6 +39,7 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-21 | Tarot upgrades: rules, tarot screen, tests, docs | Wrote the choice between a new card and an upgrade, proposed each card's upgrade and measured them | Asked for the choice; upgrades to approve |
 | 2026-12-22 | Tarot cards: new Strength, playstyle upgrades, tests, docs | Proposed and wrote a new Strength and six upgrades that add rules | Said what upgrades should do, asked for a new Strength, approved the proposal |
 | 2026-12-22 | `ProjectSettings.asset` | Set Vulkan as the first Linux graphics API after the editor crashed on OpenGL | Asked to set up Vulkan |
+| 2026-12-22 | `Dream.cs`, menu and night scripts, `Story.ink` | Built the opening (eyes closing, tunnel, tutorial dream, waking, title). The cutscene lines are the team's wording, lightly edited | Read the team's lore document and asked to build the opening |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

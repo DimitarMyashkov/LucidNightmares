@@ -30,6 +30,7 @@ is a placeholder: replace the lines and keep the `=== names ===`, because scenes
 | `..._object` | Looking at the object |
 | `..._sleep` | Using the bed (or your seat at the final); the duels start when it ends |
 | `limbo_1_intro`, `limbo_1_win`, ... | Before a duel and after winning it |
+| `prologue_1_win` | The opening cutscene, after waking from the tutorial, won or lost |
 | `ending` | After the Devil, before the credits |
 
 A knot with nothing in it is skipped.

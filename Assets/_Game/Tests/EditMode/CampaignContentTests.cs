@@ -32,7 +32,8 @@ namespace LucidNightmares.Tests
             var knots = new[] { "prologue", "limbo", "greed", "devil" }
                 .SelectMany(act => new[] { "morning", "talk", "object", "sleep" }.Select(part => $"{act}_{part}"))
                 .Concat(Campaign.acts.SelectMany(a => a.encounters)
-                    .SelectMany(e => new[] { e.introKnot, e.winKnot }))
+                    .SelectMany(e => new[] { e.introKnot, e.winKnot })
+                    .Where(knot => !string.IsNullOrEmpty(knot)))
                 .Append("ending");
 
             foreach (var knot in knots)

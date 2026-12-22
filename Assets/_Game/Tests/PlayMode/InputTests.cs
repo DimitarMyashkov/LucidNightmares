@@ -80,6 +80,7 @@ namespace LucidNightmares.Tests
         [UnityTest]
         public IEnumerator ClickingWorksOnTheMainMenu()
         {
+            SaveSystem.Save(new SaveData());
             SceneManager.LoadScene("MainMenu");
             yield return Ui.WaitFor("MainMenu");
 
@@ -87,6 +88,28 @@ namespace LucidNightmares.Tests
 
             var menu = Object.FindAnyObjectByType<MainMenuScreen>().GetComponent<UIDocument>().rootVisualElement;
             Assert.IsNotNull(menu.Q<Slider>(), "Clicking Settings did nothing.");
+        }
+
+        [UnityTest]
+        public IEnumerator PressingAKeyClosesYourEyesIntoTheTutorial()
+        {
+            SceneManager.LoadScene("MainMenu");
+            yield return Ui.WaitFor("MainMenu");
+
+            yield return Tap(Key.Space);
+            yield return new WaitForSecondsRealtime(1.6f);
+            var document = Object.FindAnyObjectByType<MainMenuScreen>().GetComponent<UIDocument>();
+            Assert.IsNotNull(Ui.Find("tunnel"), "Falling asleep goes through the tunnel.");
+            yield return Screenshots.Save("tunnel", document);
+
+            for (var start = Time.realtimeSinceStartup;
+                 Ui.Scene != "Duel" && Time.realtimeSinceStartup - start < 10f;)
+                yield return null;
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual("Duel", Ui.Scene);
+            Assert.IsTrue(Object.FindAnyObjectByType<DuelScreen>().Config.Tutorial);
         }
 
         [UnityTest]

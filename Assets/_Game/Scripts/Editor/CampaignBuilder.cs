@@ -42,8 +42,9 @@ namespace LucidNightmares.EditorTools
             campaign.devilAgainstTraps = Deck("devil_vs_traps");
 
             var prologue = Act("Prologue", "DayPrologue", Circle.None,
-                Duel("prologue_1", "The rival", "tutorial_rival", "sore_loser", 8));
+                Duel("prologue_1", "A masked opponent", "tutorial_rival", "sore_loser", 8));
             prologue.encounters[0].tutorial = true;
+            prologue.encounters[0].introKnot = "";
 
             var limbo = Act("Act I: Limbo", "DayLimbo", Circle.Limbo,
                 Duel("limbo_1", "A fiend", "limbo_fiends", "grudge_hound", 12),

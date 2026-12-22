@@ -12,7 +12,9 @@ A deckbuilding visual novel made in Unity 6000.6.4f1.
 The world's best card player beats everyone, until the losers make a deal with the devil. Every
 night since is a card duel that has to be won.
 
-- **Acts:** Prologue (with a tutorial), Limbo, Greed and a final duel against the Devil.
+- **Opening:** the first launch and every new game start on "Close your eyes". A key press drops you
+  into the tutorial duel; winning or losing it wakes you up to the title, then a cutscene.
+- **Acts:** Prologue (the opening), Limbo, Greed and a final duel against the Devil.
 - **Day:** walk around, look at things, talk, and change your deck at the card desk.
 - **Night:** card duels. Losing restarts the night.
 - **Between acts:** take one of three tarot cards, or upgrade one you already carry. Cards help and hurt

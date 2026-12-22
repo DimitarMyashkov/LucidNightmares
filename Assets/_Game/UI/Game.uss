@@ -64,3 +64,8 @@ Label { color: rgb(232, 226, 244); white-space: normal; margin: 0; padding: 0; }
 .row-button:hover { background-color: rgb(92, 68, 140); }
 .row-button:disabled { opacity: 0.45; }
 .card-detail { flex-grow: 1; align-items: center; }
+.sleep-screen {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; align-items: center;
+    background-color: rgb(0, 0, 0);
+}
+.sleep-title { font-size: 72px; color: rgb(214, 208, 232); margin-bottom: 40px; }

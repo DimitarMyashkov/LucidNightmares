@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,6 +17,7 @@ namespace LucidNightmares.Game
 
         private Campaign.Encounter _encounter;
         private CardAsset _won;
+        private bool _waking;
 
         private void Start()
         {
@@ -60,6 +62,9 @@ namespace LucidNightmares.Game
         /// <summary>Saved the moment the duel ends, so quitting on the result screen keeps it.</summary>
         private void OnFinished(bool won)
         {
+            // The opening dream only counts once its cutscene has played, so quitting before then replays it.
+            if (_encounter.tutorial) return;
+
             var progress = GameSession.Progress;
             progress.Data.playstyle.Add(screen.ThisDuel);
             if (won) _won = progress.Win();
@@ -69,12 +74,65 @@ namespace LucidNightmares.Game
 
         private void Continue(bool won)
         {
+            // Winning or losing, the opening dream ends with waking up.
+            if (_encounter.tutorial)
+            {
+                if (!_waking) StartCoroutine(WakeUp());
+                _waking = true;
+                return;
+            }
             if (!won)
             {
                 GameSession.GoToCurrentScene();
                 return;
             }
             dialogue.Play(_encounter.winKnot, ShowReward);
+        }
+
+        /// <summary>Back through the tunnel, eyes open on the name of the game.</summary>
+        private IEnumerator WakeUp()
+        {
+            var root = UiKit.Root(reward, styles);
+            yield return Dream.CloseEyes(root);
+            yield return Dream.Tunnel(root, false);
+            root.Clear();
+            ShowTitle(root);
+            yield return Dream.OpenEyes(root);
+        }
+
+        private void ShowTitle(VisualElement root)
+        {
+            var screen = UiKit.Box(root, "menu");
+            UiKit.Text(screen, "Lucid Nightmares: Devil's Hand", "title");
+            var panel = UiKit.Box(screen, "menu-panel");
+
+            void Buttons()
+            {
+                panel.Clear();
+                UiKit.Button(panel, "Begin", () =>
+                {
+                    root.Clear();
+                    UiKit.Box(root, "sleep-screen");
+                    dialogue.Play(_encounter.winKnot, FinishOpening);
+                }).name = "begin";
+                UiKit.Button(panel, "Settings", () =>
+                {
+                    panel.Clear();
+                    SettingsPanel.Build(panel, Buttons);
+                }).name = "settings";
+                UiKit.Button(panel, "Quit", Application.Quit).name = "quit";
+            }
+
+            Buttons();
+        }
+
+        private void FinishOpening()
+        {
+            var progress = GameSession.Progress;
+            progress.Data.playstyle.Add(screen.ThisDuel);
+            _won = progress.Win();
+            GameSession.Save();
+            ShowReward();
         }
 
         private void ShowReward()

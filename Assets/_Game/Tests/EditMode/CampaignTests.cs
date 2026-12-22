@@ -22,11 +22,12 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
-        public void ANewGameStartsOnTheFirstDayWithTheStarterDeck()
+        public void ANewGameStartsAsleepInTheTutorialWithTheStarterDeck()
         {
             var progress = NewGame();
 
-            Assert.AreEqual(Stage.Day, progress.Data.stage);
+            Assert.AreEqual(Stage.Night, progress.Data.stage);
+            Assert.IsTrue(progress.Encounter.tutorial);
             Assert.AreEqual(0, progress.Data.act);
             Assert.AreEqual(20, progress.PlayerDeck().Count);
             Assert.AreEqual(20, progress.Data.collection.Sum(c => c.count));

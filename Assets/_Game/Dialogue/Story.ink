@@ -1,4 +1,4 @@
-// The whole story of the game goes here. EVERY LINE BELOW IS A PLACEHOLDER for you to replace.
+// The whole story of the game goes here. Lines marked (Placeholder) are for you to replace.
 // See Docs/WritingDialogue.md. Keep the knot names (the === lines): scenes and duels look for them.
 
 VAR first_choice = ""
@@ -28,14 +28,12 @@ VAR first_choice = ""
 (Placeholder) Sitting down for the final.
 -> END
 
-=== prologue_1_intro ===
-(Placeholder) The final begins.
--> END
-
 === prologue_1_win ===
 # image: placeholder
-(Placeholder) Cutscene: after the final, the deal with the devil.
-(Placeholder) The first night of bad dreams.
+You are the best player of the card game there is.
+For the fifth year in a row, you beat every player at the World's, new and veteran alike.
+But after the final last week, you started to get these nightmares.
+In them, you just feel that if you lose, something very bad will happen.
 -> END
 
 // ------------------------------------------------------------------ Act I: Limbo

@@ -52,15 +52,13 @@ namespace LucidNightmares.Tests
         /// <param name="things">Object names in the order to visit them; the last one ends the day.</param>
         private IEnumerator Explore(int act, string scene, params string[] things)
         {
+            // A new game opens in a dream, so the day is chosen by hand.
             GameSession.NewGame();
-            yield return Ui.WaitFor("DayPrologue");
-            if (act > 0)
-            {
-                GameSession.Progress.Data.act = act;
-                GameSession.GoToCurrentScene();
-                yield return null;
-                yield return Ui.WaitFor(scene);
-            }
+            yield return Ui.WaitFor("Duel");
+            GameSession.Progress.Data.act = act;
+            GameSession.Progress.Data.stage = Stage.Day;
+            GameSession.GoToCurrentScene();
+            yield return Ui.WaitFor(scene);
 
             _player = Object.FindAnyObjectByType<PlayerInteractor>();
             Ui.FinishTalking(_player.dialogue);

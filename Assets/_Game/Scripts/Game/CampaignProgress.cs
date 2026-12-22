@@ -21,6 +21,8 @@ namespace LucidNightmares.Game
         public static SaveData NewSave(Campaign campaign)
         {
             var data = new SaveData();
+            // A campaign that opens with the tutorial starts asleep, with no day before it.
+            if (campaign.acts[0].encounters[0].tutorial) data.stage = Stage.Night;
             foreach (var entry in campaign.starterDeck.entries)
             {
                 SaveData.Change(data.collection, entry.card.id, entry.count);

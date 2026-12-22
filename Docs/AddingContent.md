@@ -23,7 +23,8 @@ None of this needs code.
 - **Campaign:** `Assets/_Game/Resources/Campaign`. Acts, duels, opponent names and Sanity, reward cards.
 
 ## Rooms
-The day scenes are `DayPrologue`, `DayLimbo`, `DayGreed` and `DayDevil`. Edit them freely. The
+The day scenes are `DayPrologue`, `DayLimbo`, `DayGreed` and `DayDevil` (a new game no longer visits
+`DayPrologue`: it opens in the tutorial dream). Edit them freely. The
 **Lucid Nightmares** menu only creates what is missing, except **Rebuild All Scenes**, which throws
 away your edits.
 

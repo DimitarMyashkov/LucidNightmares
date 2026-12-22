@@ -522,10 +522,18 @@ namespace LucidNightmares.Game
         {
             var overlay = Box(_root, "overlay");
             var won = Duel.Result == DuelResult.FirstWins;
+            var next = Config.Continue;
+            if (Config.Tutorial && next != null)
+            {
+                // The opening dream ends the same way however it went.
+                Text(overlay, won ? $"You beat {Config.OpponentName}." : $"{Config.OpponentName} beat you.",
+                    "result-title");
+                Button(overlay, "Wake up", () => next(won));
+                return;
+            }
             Text(overlay, won ? "You wake up." : "The nightmare keeps you.", "result-title");
             Text(overlay, won ? $"You beat {Config.OpponentName}." : "Fall asleep again and retry the night.",
                 "result-text");
-            var next = Config.Continue;
             if (next == null) Button(overlay, won ? "Duel again" : "Retry the night", StartDuel);
             else Button(overlay, won ? "Continue" : "Retry the night", () => next(won));
         }

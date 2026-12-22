@@ -25,6 +25,7 @@ namespace LucidNightmares.Tests
         {
             _previousSave = SaveSystem.PathOverride;
             SaveSystem.PathOverride = Ui.TemporarySave();
+            Dream.Instant = true;
         }
 
         [TearDown]
@@ -32,6 +33,7 @@ namespace LucidNightmares.Tests
         {
             SaveSystem.PathOverride = _previousSave;
             NightDirector.SeedOverride = 0;
+            Dream.Instant = false;
             GameSession.Close();
             Time.timeScale = 1f;
         }
@@ -47,11 +49,12 @@ namespace LucidNightmares.Tests
         {
             SceneManager.LoadScene("MainMenu");
             yield return Ui.WaitFor("MainMenu");
-            Assert.IsNull(Ui.Find("continue"), "Nothing to continue yet.");
-            yield return Picture("menu");
+            Assert.IsNotNull(Ui.Find("close-your-eyes"), "The first launch opens on a dark screen.");
+            Assert.IsNull(Ui.Find("new-game"), "There is no menu before the first dream.");
+            yield return Picture("close-your-eyes");
 
-            Ui.Press("new-game");
-            yield return Ui.WaitFor("DayPrologue");
+            Object.FindAnyObjectByType<MainMenuScreen>().CloseEyes();
+            yield return Ui.WaitFor("Duel");
 
             var steps = 0;
             while (Ui.Scene != "MainMenu")
@@ -65,6 +68,7 @@ namespace LucidNightmares.Tests
             }
 
             yield return null;
+            yield return Picture("menu");
             Assert.IsNull(Ui.Find("continue"), "A finished game is not continued.");
             Assert.IsTrue(SaveSystem.Load().finished);
             var finished = SaveSystem.Load();
@@ -184,7 +188,15 @@ namespace LucidNightmares.Tests
             Assert.IsNotNull(button, "No result screen.");
             screen.Config.Continue(won);
 
-            if (won)
+            if (tutorial)
+            {
+                for (var i = 0; i < 30 && Ui.Find("begin") == null; i++) yield return null;
+                yield return Picture("title");
+                Ui.Press("begin");
+                yield return Picture("opening-cutscene");
+            }
+
+            if (won || tutorial)
             {
                 Ui.FinishTalking(director.dialogue);
                 yield return null;

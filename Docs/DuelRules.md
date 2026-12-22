@@ -196,7 +196,7 @@ to 71%.
 
 | Duel | AI player wins | Average turns |
 |---|---|---|
-| Prologue: the rival (tutorial) | 96% | 14 |
+| Prologue: a masked opponent (tutorial) | 96% | 14 |
 | Limbo: a fiend | 43% | 11 |
 | Limbo: a wanderer | 71% | 22 |
 | Limbo: a lost soul | 30% | 14 |
