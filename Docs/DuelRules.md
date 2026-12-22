@@ -29,6 +29,8 @@ Rough stat guide: Level 1–3 → Attack 1–3; Level 4–5 → Attack 4–5; Le
 - Deck: exactly **20 cards**, at most **2 copies** of the same card.
 - Board, per duelist: **3 Creature zones**, **3 Spell/Trap zones**, a deck and a discard pile.
 - Hand limit: **6** at the end of your turn; discard down to 6.
+- The deck can be changed at the card desk by day, and at night before every duel after the first, including
+  a retry of a lost night.
 
 ## 4. Starting a duel
 
@@ -172,8 +174,8 @@ Dimitar approved the powers on 2026-12-22. The stats below are Claude's.
 | Limbo: protects your own | Lv4 4/4 | While it is on the board, your other creatures cannot be destroyed | When another of your creatures would be destroyed, the soul is destroyed instead | When it is destroyed, your strongest discarded creature returns to your hand |
 | Greed: takes what is theirs | Lv4 4/3 | When summoned, take an enemy creature for the rest of the duel | When summoned, borrow an enemy creature until your turn ends | When summoned, your opponent throws away one card |
 
-- A soul is an **extra card**: the deck is 20 cards plus the souls that come along. At the card desk a soul
-  can be left behind.
+- A soul is an **extra card**: the deck is 20 cards plus the souls that come along. When you change the deck a
+  soul can be left behind.
 - Only **won** duels in which you summoned it count. A lost duel never fades a soul, but fading from duels
   already won that night stays when the night is played again.
 - After the first such duel you **free** it (the card is gone) or **keep** it (it frays).

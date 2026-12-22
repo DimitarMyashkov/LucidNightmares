@@ -57,6 +57,8 @@ namespace LucidNightmares.Game
         public List<string> items = new List<string>();
         public List<string> seenKnots = new List<string>();
         public List<SoulState> souls = new List<SoulState>();
+        /// <summary>The night was lost, so the next duel is a second try.</summary>
+        public bool retrying;
         // What the last win still has to show. Saved, so quitting does not skip it.
         public string pendingKnot = "";
         public string pendingReward = "";

@@ -132,6 +132,7 @@ namespace LucidNightmares.Game
         {
             if (Data.stage != Stage.Night) return null;
 
+            Data.retrying = false;
             var reward = Encounter.reward;
             if (reward != null && SaveData.Count(Data.collection, reward.id) >= new DuelRules().MaxCopies) reward = null;
             if (reward != null) SaveData.Change(Data.collection, reward.id, 1);
@@ -161,8 +162,17 @@ namespace LucidNightmares.Game
         /// <summary>A lost duel starts the night again from its first duel.</summary>
         public void Lose()
         {
-            if (Data.stage == Stage.Night) Data.encounter = 0;
+            if (Data.stage != Stage.Night) return;
+            Data.encounter = 0;
+            Data.retrying = true;
         }
+
+        /// <summary>
+        /// Whether the deck can be changed before the coming duel: after another duel of the same night, won or
+        /// lost. Before a night's first duel there is the card desk.
+        /// </summary>
+        public bool BetweenDuels =>
+            Data.stage == Stage.Night && !Encounter.tutorial && (Data.encounter > 0 || Data.retrying);
 
         /// <summary>The cards to choose from. Empty outside the tarot stage or once a card is chosen.</summary>
         public List<Tarot> OfferTarot(Random random)

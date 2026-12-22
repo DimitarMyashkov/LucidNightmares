@@ -481,5 +481,26 @@ namespace LucidNightmares.Tests
             Assert.IsFalse(old.HasAftermath);
             Assert.IsEmpty(old.Data.souls);
         }
+
+        [Test]
+        public void TheDeckCanBeChangedBetweenTheDuelsOfANightWonOrLost()
+        {
+            var progress = NewGame();
+            progress.Data.act = 1;
+            progress.Data.stage = Stage.Night;
+            Assert.IsFalse(progress.BetweenDuels, "The card desk comes before the first duel.");
+
+            progress.Win();
+            Assert.IsTrue(progress.BetweenDuels);
+            progress.Lose();
+            Assert.IsTrue(progress.BetweenDuels, "A lost night is tried again from the first duel.");
+            Assert.AreEqual(0, progress.Data.encounter);
+
+            progress.Win();
+            progress.Win();
+            progress.Win();
+            Assert.IsFalse(progress.BetweenDuels, "The night is over.");
+            Assert.IsFalse(progress.Data.retrying);
+        }
     }
 }

@@ -17,6 +17,7 @@ namespace LucidNightmares.Game
 
         private Campaign.Encounter _encounter;
         private bool _waking;
+        private DeckEditorScreen _editor;
 
         private void Start()
         {
@@ -31,9 +32,51 @@ namespace LucidNightmares.Game
                 return;
             }
 
-            var act = progress.Act;
             _encounter = progress.Encounter;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayMusic(progress.Act.duelMusic);
+            if (progress.BetweenDuels) ShowBreak();
+            else PrepareDuel();
+        }
 
+        /// <summary>Between the duels of a night, where the deck can be changed.</summary>
+        private void ShowBreak()
+        {
+            var progress = GameSession.Progress;
+            var panel = UiKit.Box(UiKit.Root(reward, styles), "menu");
+            UiKit.Text(panel, progress.Data.retrying ? "The night starts again" : "Before the next duel", "heading");
+            UiKit.Text(panel,
+                $"Duel {progress.Data.encounter + 1} of {progress.Act.encounters.Count}: {_encounter.opponentName}",
+                "note");
+            UiKit.Button(panel, "Change your deck", () => Editor().Open()).name = "change-deck";
+            UiKit.Button(panel, "Start the duel", () =>
+            {
+                UiKit.Root(reward, styles);
+                PrepareDuel();
+            }).name = "next-duel";
+        }
+
+        /// <summary>The same editor as at the card desk, laid over this scene when first asked for.</summary>
+        private DeckEditorScreen Editor()
+        {
+            if (_editor != null) return _editor;
+
+            var holder = new GameObject("Deck Editor");
+            // Its styles have to be set before it wakes.
+            holder.SetActive(false);
+            var document = holder.AddComponent<UIDocument>();
+            document.panelSettings = reward.panelSettings;
+            document.sortingOrder = 20;
+            _editor = holder.AddComponent<DeckEditorScreen>();
+            _editor.styles = styles;
+            holder.SetActive(true);
+            return _editor;
+        }
+
+        /// <summary>Takes the deck as it is now, plays the opening lines and starts the duel.</summary>
+        private void PrepareDuel()
+        {
+            var progress = GameSession.Progress;
+            var act = progress.Act;
             var config = new DuelConfig
             {
                 PlayerDeck = progress.PlayerDeck(),
@@ -56,7 +99,6 @@ namespace LucidNightmares.Game
 
             if (SeedOverride != 0) screen.seed = SeedOverride;
             screen.Finished += OnFinished;
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayMusic(act.duelMusic);
             dialogue.Play(_encounter.introKnot, () => screen.Begin(config));
         }
 
@@ -183,7 +225,7 @@ namespace LucidNightmares.Game
                 soul != null ? progress.CardOf(soul) : card);
             if (soul != null)
             {
-                UiKit.Text(panel, "It comes with you as an extra card. You can leave it out at the card desk.", "note");
+                UiKit.Text(panel, "It comes with you as an extra card. You can leave it out when you change your deck.", "note");
                 if (card != null) UiKit.Text(panel, $"You also win {card.displayName}.", "note");
             }
             UiKit.Button(panel, "Continue", () =>

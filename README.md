@@ -16,7 +16,8 @@ night since is a card duel that has to be won.
   into the tutorial duel; winning or losing it wakes you up to the title, then a cutscene.
 - **Acts:** Prologue (the opening), Limbo, Greed and a final duel against the Devil.
 - **Day:** walk around, look at things, talk, and change your deck at the card desk.
-- **Night:** card duels. Losing restarts the night.
+- **Night:** card duels. Losing restarts the night. Before each further duel of the night, and before trying
+  again, you can change your deck.
 - **Between acts:** take one of three tarot cards, or upgrade one you already carry. Cards help and hurt
   you for the rest of the game.
 - **Soul cards:** the souls of Limbo and Greed become cards with strong powers. After using one you free it

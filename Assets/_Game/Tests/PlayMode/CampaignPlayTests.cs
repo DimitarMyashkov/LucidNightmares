@@ -17,6 +17,7 @@ namespace LucidNightmares.Tests
         private int _duels;
         private bool _triedEditor;
         private bool _triedContinue;
+        private bool _changedBetweenDuels;
         private int _soulsKept;
         private readonly System.Collections.Generic.HashSet<string> _pictures =
             new System.Collections.Generic.HashSet<string>();
@@ -75,7 +76,7 @@ namespace LucidNightmares.Tests
             var finished = SaveSystem.Load();
             Assert.AreEqual(3, finished.tarot.Count + finished.upgradedTarot.Count, "One pick after each act.");
             Assert.IsNotEmpty(finished.upgradedTarot);
-            Assert.IsTrue(_triedEditor && _triedContinue);
+            Assert.IsTrue(_triedEditor && _triedContinue && _changedBetweenDuels);
             Assert.AreEqual(2, finished.souls.Count, "Both souls were won.");
             Debug.Log($"Souls kept after first use: {_soulsKept}.");
             Debug.Log($"The whole game was finished after {_duels} duels.");
@@ -166,9 +167,20 @@ namespace LucidNightmares.Tests
             screen.enemyDelay = 0f;
             var data = GameSession.Progress.Data;
             var tutorial = GameSession.Progress.Encounter.tutorial;
+            var added = "";
+            if (Ui.Find("next-duel") != null)
+            {
+                Assert.IsTrue(data.encounter > 0 || data.retrying, "Offered before a night's first duel.");
+                if (!_changedBetweenDuels) yield return ChangeDeckBetweenDuels(data, id => added = id);
+                Ui.Press("next-duel");
+                yield return null;
+            }
+            else Assert.IsTrue(data.encounter == 0 && !data.retrying, "No chance to change the deck.");
             Ui.FinishTalking(director.dialogue);
             yield return null;
             Assert.IsNotNull(screen.Duel, "The duel did not start.");
+            if (added != "")
+                Assert.IsTrue(screen.Config.PlayerDeck.Any(c => c.Id == added), "The changed deck is not used.");
             if (data.act == 1 && _triedEditor)
                 Assert.IsTrue(screen.Config.PlayerDeck.Any(c => c.Id == "sore_loser"), "The edited deck is not used.");
 
@@ -202,6 +214,28 @@ namespace LucidNightmares.Tests
             if (won || tutorial) yield return Aftermath(director);
             yield return null;
             yield return null;
+        }
+
+        /// <summary>Puts a card not in the deck in place of one that is, from the screen between duels.</summary>
+        private IEnumerator ChangeDeckBetweenDuels(SaveData data, System.Action<string> added)
+        {
+            var spare = data.collection.FirstOrDefault(c => SaveData.Count(data.deck, c.id) == 0);
+            if (spare == null) yield break;
+
+            _changedBetweenDuels = true;
+            yield return Picture("between-duels");
+            Ui.Press("change-deck");
+            yield return null;
+            var editor = Object.FindAnyObjectByType<DeckEditorScreen>();
+            Assert.IsTrue(editor.IsOpen, "The deck editor did not open between duels.");
+            editor.Remove(data.deck.First(c => c.id != "sore_loser").id);
+            yield return null;
+            Ui.Press($"own-{spare.id}");
+            yield return null;
+            yield return Screenshots.Save("between-duels-editor", editor.GetComponent<UIDocument>());
+            Ui.Press("save-deck");
+            Assert.IsFalse(editor.IsOpen);
+            added(spare.id);
         }
 
         /// <summary>The scene after a win, then its cards and whatever happens to a soul.</summary>
