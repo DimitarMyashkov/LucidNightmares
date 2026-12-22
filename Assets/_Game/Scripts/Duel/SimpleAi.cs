@@ -27,8 +27,13 @@ namespace LucidNightmares.Duel
                 bestScore = score;
             }
             // With nothing left to attack, look for something to play before ending the turn.
+            // When a rule forces an attack, go for the weakest creature.
             return best ?? legal.FirstOrDefault(a => a.Type == ActionType.EndBattle)
-                ?? legal.FirstOrDefault(a => a.Type == ActionType.EndTurn) ?? legal[0];
+                ?? legal.FirstOrDefault(a => a.Type == ActionType.EndTurn)
+                ?? legal.FirstOrDefault(a => a.Type == ActionType.EnterBattle)
+                ?? legal.Where(a => a.Type == ActionType.Attack)
+                    .OrderBy(a => a.TargetId == 0 ? 0 : BoardValue(duel, duel.FindCreature(a.TargetId)))
+                    .FirstOrDefault() ?? legal[0];
         }
 
         private static CardInstance InHand(Duel duel, int id) => duel.Active.Hand.First(c => c.Id == id);

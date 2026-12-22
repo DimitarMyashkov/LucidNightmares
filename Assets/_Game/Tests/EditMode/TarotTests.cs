@@ -45,18 +45,49 @@ namespace LucidNightmares.Tests
         }
 
         [Test]
-        public void StrengthRaisesAttackAndLowersGuard()
+        public void StrengthGrowsACreatureThatWinsAndOnlyThatOne()
+        {
+            var mine = Creature(3, 3);
+            var weak = Creature(1, 1);
+            var duel = TestCards.Duel(new[] { mine }, new[] { weak }, With("strength"));
+            var creature = duel.Summon(mine);
+            duel.Pass();
+            var theirs = duel.Summon(weak);
+            duel.Pass();
+
+            duel.Attack(creature, theirs);
+
+            Assert.AreEqual(4, duel.AttackOf(creature));
+            Assert.AreEqual(3, duel.GuardOf(creature));
+        }
+
+        [Test]
+        public void StrengthForcesAttacksBeforeTheTurnCanEnd()
         {
             var mine = Creature(2, 2);
-            var theirs = Creature(2, 2);
-            var duel = TestCards.Duel(new[] { mine }, new[] { theirs }, With("strength"));
-
+            var duel = TestCards.Duel(new[] { mine }, firstRules: With("strength"));
             var creature = duel.Summon(mine);
-
-            Assert.AreEqual(3, duel.AttackOf(creature));
-            Assert.AreEqual(1, duel.GuardOf(creature));
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.EndTurn), "Nobody attacks on turn 1.");
             duel.Pass();
-            Assert.AreEqual(2, duel.AttackOf(duel.Summon(theirs)), "Only the card's owner is changed.");
+            duel.Pass();
+
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.EndTurn));
+            duel.Apply(DuelAction.EnterBattle());
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.EndBattle || a.Type == ActionType.EndTurn));
+            duel.Apply(DuelAction.Attack(creature.Id));
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.EndTurn));
+        }
+
+        [Test]
+        public void StrengthLetsAGuardCreatureStayHome()
+        {
+            var mine = Creature(2, 2);
+            var duel = TestCards.Duel(new[] { mine }, firstRules: With("strength"));
+            duel.Summon(mine, Stance.Guard);
+            duel.Pass();
+            duel.Pass();
+
+            Assert.IsTrue(duel.LegalActions().Any(a => a.Type == ActionType.EndTurn));
         }
 
         [Test]
@@ -140,31 +171,147 @@ namespace LucidNightmares.Tests
                 "A creature forced into Guard can still get up.");
         }
 
-        [Test]
-        public void EveryUpgradeImprovesOneSideOfTheCard()
+        private static DuelistRules Upgraded(params string[] ids)
         {
-            DuelistRules Upgraded(string id)
-            {
-                var rules = new DuelistRules();
-                Tarot.Find(id).Apply(rules, upgraded: true);
-                return rules;
-            }
+            var rules = new DuelistRules();
+            foreach (var id in ids) Tarot.Find(id).Apply(rules, upgraded: true);
+            return rules;
+        }
 
-            Assert.AreEqual(5, Upgraded("magician").OpeningHand);
-            Assert.AreEqual(2, Upgraded("magician").SpellsPerTurn);
-            Assert.AreEqual(1, Upgraded("strength").CreatureAttackBonus);
-            Assert.AreEqual(0, Upgraded("strength").CreatureGuardBonus);
-            Assert.AreEqual(2, Upgraded("hermit").CreatureGuardBonus);
-            Assert.AreEqual(2, Upgraded("hermit").AttacksPerTurn);
-            Assert.AreEqual(2, Upgraded("death").SacrificeDiscount);
-            Assert.AreEqual(3, Upgraded("death").CardsLostPerDestroyedCreature);
-            Assert.AreEqual(2, Upgraded("tower").TrapActivations);
-            Assert.AreEqual(5, Upgraded("tower").OpeningHand);
-            Assert.AreEqual(1, Upgraded("tower").LostCreatureZones);
-            Assert.AreEqual(30, Upgraded("sun").StartingSanity);
-            Assert.IsFalse(Upgraded("sun").CanChooseGuard);
-            Assert.IsTrue(Tarot.All.All(t => (t.UpgradedBoon != t.Boon) != (t.UpgradedCurse != t.Curse)),
-                "Exactly one side changes.");
+        [Test]
+        public void AnUpgradeAddsARuleAndKeepsTheBoonAndTheCurse()
+        {
+            foreach (var card in Tarot.All)
+            {
+                Assert.IsNotEmpty(card.UpgradeText);
+                var fields = typeof(DuelistRules).GetFields();
+                var held = With(card.Id);
+                var upgraded = Upgraded(card.Id);
+                var changed = fields.Where(f => !f.GetValue(held).Equals(f.GetValue(upgraded))).ToList();
+                Assert.AreEqual(1, changed.Count, card.Name);
+                Assert.IsTrue(changed[0].GetValue(held).Equals(changed[0].GetValue(new DuelistRules())),
+                    $"{card.Name}: the upgrade changes something the card already changed.");
+            }
+        }
+
+        [Test]
+        public void UpgradedMagicianCastsItsSpellTwice()
+        {
+            var zap = Spell("zap", new CardEffect(EffectTiming.OnPlay, EffectKind.Damage, EffectTarget.Opponent, 2));
+            var duel = TestCards.Duel(new[] { zap }, firstRules: Upgraded("magician"));
+
+            duel.Cast(zap);
+
+            Assert.AreEqual(16, duel.Players[1].Sanity);
+        }
+
+        [Test]
+        public void ASpellThatTurnsCreaturesIsNotUndoneByHappeningTwice()
+        {
+            var toss = Spell("toss",
+                new CardEffect(EffectTiming.OnPlay, EffectKind.ChangeStance, EffectTarget.AllEnemyCreatures));
+            var bait = Creature(1, 1);
+            var duel = TestCards.Duel(new[] { toss }, new[] { bait }, Upgraded("magician"));
+            duel.Pass();
+            var theirs = duel.Summon(bait);
+            duel.Pass();
+
+            duel.Cast(toss);
+
+            Assert.AreEqual(Stance.Guard, theirs.Stance);
+        }
+
+        [Test]
+        public void UpgradedTowerGetsItsTrapBack()
+        {
+            var trap = Trap("sting", TrapTrigger.EnemySummons,
+                new CardEffect(EffectTiming.OnPlay, EffectKind.Damage, EffectTarget.Opponent, 2));
+            var bait = Creature(1, 1);
+            var duel = TestCards.Duel(new[] { trap }, new[] { bait }, Upgraded("tower"));
+            var card = duel.InHand(trap);
+            duel.Set(trap);
+            duel.Pass();
+
+            duel.Summon(bait);
+
+            CollectionAssert.Contains(duel.Players[0].Hand, card);
+            CollectionAssert.DoesNotContain(duel.Players[0].Discard, card);
+            Assert.AreEqual(16, duel.Players[1].Sanity);
+        }
+
+        [Test]
+        public void UpgradedHermitStrengthensOnlyALoneCreature()
+        {
+            var mine = Creature(2, 2);
+            var duel = TestCards.Duel(new[] { mine, mine }, firstRules: Upgraded("hermit"));
+
+            var first = duel.Summon(mine);
+            Assert.AreEqual(5, duel.AttackOf(first));
+            Assert.AreEqual(7, duel.GuardOf(first));
+            duel.Pass();
+            duel.Pass();
+            duel.Summon(mine);
+
+            Assert.AreEqual(2, duel.AttackOf(first));
+            Assert.AreEqual(4, duel.GuardOf(first));
+        }
+
+        [Test]
+        public void UpgradedDeathMakesEveryLostCreatureCostTheOpponent()
+        {
+            var weak = Creature(1, 1);
+            var huge = Creature(7, 7, level: 6);
+            var strong = Creature(3, 3);
+            var duel = TestCards.Duel(new[] { weak, huge, weak }, new[] { strong }, Upgraded("death"));
+            var fodder = duel.Summon(weak);
+            duel.Pass();
+            var theirs = duel.Summon(strong);
+            duel.Pass();
+
+            duel.Summon(huge, sacrifices: new[] { fodder.Id });
+            Assert.AreEqual(18, duel.Players[1].Sanity, "Sacrificed.");
+            duel.Pass();
+            duel.Pass();
+            var second = duel.Summon(weak);
+            duel.Pass();
+            duel.Attack(theirs, second);
+
+            Assert.AreEqual(16, duel.Players[1].Sanity, "Destroyed.");
+        }
+
+        [Test]
+        public void UpgradedSunAttacksAgainAfterAKill()
+        {
+            var mine = Creature(3, 3);
+            var weak = Creature(1, 1);
+            var duel = TestCards.Duel(new[] { mine }, new[] { weak }, Upgraded("sun"));
+            var creature = duel.Summon(mine);
+            duel.Pass();
+            var theirs = duel.Summon(weak);
+            duel.Pass();
+
+            duel.Attack(creature, theirs);
+
+            Assert.IsFalse(creature.HasAttacked);
+            duel.Apply(DuelAction.Attack(creature.Id));
+            Assert.IsTrue(creature.HasAttacked, "A direct hit destroys nothing.");
+            Assert.IsFalse(duel.LegalActions().Any(a => a.Type == ActionType.Attack));
+        }
+
+        [Test]
+        public void UpgradedStrengthBreaksThroughGuard()
+        {
+            var mine = Creature(5, 5);
+            var wall = Creature(0, 2);
+            var duel = TestCards.Duel(new[] { mine }, new[] { wall }, Upgraded("strength"));
+            var creature = duel.Summon(mine);
+            duel.Pass();
+            var theirs = duel.Summon(wall, Stance.Guard);
+            duel.Pass();
+
+            duel.Attack(creature, theirs);
+
+            Assert.AreEqual(17, duel.Players[1].Sanity);
         }
 
         [Test]

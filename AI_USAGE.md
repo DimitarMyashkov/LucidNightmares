@@ -37,6 +37,8 @@ Tool used so far: **Claude Code** (Anthropic), with the Claude Sonnet 5.5 and Cl
 | 2026-12-21 | Tarot cards: rules, tarot screen, tests, `Docs/DuelRules.md` | Proposed five new disadvantages, wrote them and the choose-one-of-three draw, measured their effect | Asked for less repetitive disadvantages, approved them, asked for the three-card choice |
 | 2026-12-21 | `Docs/noit/` | Wrote a draft of the competition documentation in Bulgarian, its diagram and the script that lays it out | Asked for it; to check and finish |
 | 2026-12-21 | Tarot upgrades: rules, tarot screen, tests, docs | Wrote the choice between a new card and an upgrade, proposed each card's upgrade and measured them | Asked for the choice; upgrades to approve |
+| 2026-12-22 | Tarot cards: new Strength, playstyle upgrades, tests, docs | Proposed and wrote a new Strength and six upgrades that add rules | Said what upgrades should do, asked for a new Strength, approved the proposal |
+| 2026-12-22 | `ProjectSettings.asset` | Set Vulkan as the first Linux graphics API after the editor crashed on OpenGL | Asked to set up Vulkan |
 
 This table is a short log. The competition's AI declaration needs full records; see `Docs/CompetitionRules.md`.
 

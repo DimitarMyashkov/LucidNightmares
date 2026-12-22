@@ -42,6 +42,20 @@ namespace LucidNightmares.Duel
         public int CardsLostPerDestroyedCreature = 0;
         /// <summary>False stops the duelist from choosing Guard stance. Card effects can still force it.</summary>
         public bool CanChooseGuard = true;
+        /// <summary>Attack a creature gains for good each time it destroys another in battle.</summary>
+        public int AttackGainedPerBattleWin = 0;
+        /// <summary>Creatures in Attack stance have to attack before the battle or the turn can be left.</summary>
+        public bool MustAttack = false;
+        /// <summary>Destroying a Guard creature also costs its owner the difference in Sanity.</summary>
+        public bool BreaksThroughGuard = false;
+        public bool TrapsReturnToHand = false;
+        public bool SpellsHappenTwice = false;
+        /// <summary>Attack and Guard added while the duelist has exactly one creature.</summary>
+        public int LoneCreatureBonus = 0;
+        /// <summary>Sanity the opponent loses for each creature sacrificed or destroyed.</summary>
+        public int SanityTakenPerLostCreature = 0;
+        /// <summary>A creature that destroys another by attacking may attack once more.</summary>
+        public bool AttacksAgainAfterKill = false;
     }
 
     public class DuelistSetup

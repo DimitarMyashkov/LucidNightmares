@@ -42,7 +42,8 @@ namespace LucidNightmares.Game
                 var tarot = Duel.Tarot.Find(id);
                 var upgraded = progress.Data.upgradedTarot.Contains(id);
                 var name = upgraded ? $"{tarot.Name} (upgraded)" : tarot.Name;
-                config.RuleText += $"\n{name}: {tarot.BoonText(upgraded)} {tarot.CurseText(upgraded)}";
+                config.RuleText += $"\n{name}: {tarot.Boon} {tarot.Curse}";
+                if (upgraded) config.RuleText += $" {tarot.UpgradeText}";
             }
 
             if (SeedOverride != 0) screen.seed = SeedOverride;

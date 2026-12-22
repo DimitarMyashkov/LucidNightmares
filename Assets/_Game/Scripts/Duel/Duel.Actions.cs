@@ -20,6 +20,7 @@ namespace LucidNightmares.Duel
                     break;
                 case DuelPhase.Battle:
                     AddAttacks(actions);
+                    if (MustStillAttack) break;
                     actions.Add(DuelAction.EndBattle());
                     actions.Add(DuelAction.EndTurn());
                     break;
@@ -31,6 +32,13 @@ namespace LucidNightmares.Duel
         }
 
         private bool CanAttackThisTurn => TurnNumber > 1 || Rules.FirstTurnAttack;
+
+        private bool HasReadyAttacker => CanAttackThisTurn && Active.CanStillAttack &&
+                                         Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked);
+
+        /// <summary>True while a rule keeps the active duelist from leaving Main phase 1 or Battle.</summary>
+        public bool MustStillAttack => !IsOver && Active.Rules.MustAttack &&
+                                       (Phase == DuelPhase.Main || Phase == DuelPhase.Battle) && HasReadyAttacker;
 
         private void AddMainPhaseActions(List<DuelAction> actions)
         {
@@ -59,10 +67,9 @@ namespace LucidNightmares.Duel
                     actions.Add(DuelAction.ChangeStance(creature.Id));
             }
 
-            if (Phase == DuelPhase.Main && CanAttackThisTurn && Active.CanStillAttack && Active.CreaturesOnBoard.Any(c => c.Stance == Stance.Attack && !c.HasAttacked))
-                actions.Add(DuelAction.EnterBattle());
+            if (Phase == DuelPhase.Main && HasReadyAttacker) actions.Add(DuelAction.EnterBattle());
 
-            actions.Add(DuelAction.EndTurn());
+            if (!MustStillAttack) actions.Add(DuelAction.EndTurn());
         }
 
         private void AddSummons(List<DuelAction> actions, CardInstance card)
@@ -204,6 +211,7 @@ namespace LucidNightmares.Duel
                 Remove(given);
                 player.Discard.Add(given.Source);
                 Raise(DuelEventType.CreatureSacrificed, player.Index, given.Source);
+                TakeSanityForLostCreature(player);
             }
 
             player.Hand.Remove(card);
@@ -228,6 +236,7 @@ namespace LucidNightmares.Duel
             Raise(DuelEventType.SpellCast, player.Index, card, action.TargetId);
 
             QueueEffects(card, player.Index, EffectTiming.OnPlay, action.TargetId, 0);
+            if (player.Rules.SpellsHappenTwice) QueueRepeat(card, player.Index, action.TargetId);
             _queue.Enqueue(() => FireTrap(Players[1 - player.Index], TrapTrigger.EnemyPlaysSpell, 0));
             Resolve();
         }
@@ -302,11 +311,13 @@ namespace LucidNightmares.Duel
                 {
                     DestroyCreature(target);
                     ChangeSanity(Players[target.Owner], -difference);
+                    WonBattle(attacker, attacking: true);
                 }
                 else if (difference < 0)
                 {
                     DestroyCreature(attacker);
                     ChangeSanity(Players[attacker.Owner], difference);
+                    WonBattle(target, attacking: false);
                 }
                 else
                 {
@@ -317,8 +328,30 @@ namespace LucidNightmares.Duel
             else
             {
                 var difference = attack - GuardOf(target);
-                if (difference > 0) DestroyCreature(target);
+                if (difference > 0)
+                {
+                    DestroyCreature(target);
+                    if (Players[attacker.Owner].Rules.BreaksThroughGuard)
+                        ChangeSanity(Players[target.Owner], -difference);
+                    WonBattle(attacker, attacking: true);
+                }
                 else if (difference < 0) ChangeSanity(Players[attacker.Owner], difference);
+            }
+        }
+
+        /// <summary>For a creature that destroyed the other one and is still on the board.</summary>
+        private void WonBattle(Creature winner, bool attacking)
+        {
+            var owner = Players[winner.Owner];
+            if (owner.Rules.AttackGainedPerBattleWin != 0)
+            {
+                winner.AttackBonus += owner.Rules.AttackGainedPerBattleWin;
+                Raise(DuelEventType.StatsChanged, winner.Owner, winner.Source);
+            }
+            if (attacking && owner.Rules.AttacksAgainAfterKill)
+            {
+                winner.HasAttacked = false;
+                owner.AttacksThisTurn--;
             }
         }
     }

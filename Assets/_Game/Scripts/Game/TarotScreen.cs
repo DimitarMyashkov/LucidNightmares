@@ -76,11 +76,8 @@ namespace LucidNightmares.Game
                 var card = upgrades[i];
                 var column = UiKit.Box(row, "tarot-upgrade");
                 UiKit.Text(column, card.Name, "tarot-name");
-                // Only one side changes: show what it says now above what it will say.
-                if (card.UpgradedBoon != card.Boon) UiKit.Text(column, $"Now: {card.Boon}", "note");
-                UiKit.Text(column, card.UpgradedBoon, "boon");
-                if (card.UpgradedCurse != card.Curse) UiKit.Text(column, $"Now: {card.Curse}", "note");
-                UiKit.Text(column, card.UpgradedCurse, "curse");
+                UiKit.Text(column, $"{card.Boon} {card.Curse}", "note");
+                UiKit.Text(column, $"Adds: {card.UpgradeText}", "upgrade-text");
                 UiKit.Button(column, "Upgrade", () => Upgrade(card.Id)).name = $"upgrade-{i}";
             }
         }
@@ -134,8 +131,9 @@ namespace LucidNightmares.Game
         private static void Describe(VisualElement parent, Tarot card, bool upgraded)
         {
             UiKit.Text(parent, card.Meaning, "note");
-            UiKit.Text(parent, card.BoonText(upgraded), "boon");
-            UiKit.Text(parent, card.CurseText(upgraded), "curse");
+            UiKit.Text(parent, card.Boon, "boon");
+            UiKit.Text(parent, card.Curse, "curse");
+            if (upgraded) UiKit.Text(parent, card.UpgradeText, "upgrade-text");
         }
 
         private static void ListHeld(VisualElement parent, string except)

@@ -453,6 +453,9 @@ namespace LucidNightmares.Game
                 return;
             }
 
+            if (Duel.MustStillAttack)
+                Text(panel, "Strength: your creatures in Attack stance have to attack before the turn can end.", "hint");
+
             if (Selection != null)
             {
                 Text(panel, Selection.SacrificesLeft > 0

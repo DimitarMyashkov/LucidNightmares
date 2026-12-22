@@ -14,6 +14,20 @@ namespace LucidNightmares.Duel
             _queue.Enqueue(() => RunEffects(source, controller, timing, chosenId, triggerId));
         }
 
+        /// <summary>The second time of a spell that happens twice.</summary>
+        private void QueueRepeat(CardInstance source, int controller, int chosenId)
+        {
+            _queue.Enqueue(() =>
+            {
+                foreach (var effect in source.Card.Effects)
+                {
+                    // Turning creatures a second time would only undo the first.
+                    if (effect.timing == EffectTiming.OnPlay && effect.kind != EffectKind.ChangeStance)
+                        RunEffect(source, controller, effect, chosenId, 0);
+                }
+            });
+        }
+
         /// <param name="chosenId">The creature picked by the player, if the card asks for one.</param>
         /// <param name="triggerId">The creature that set this off (the attacker, or the one just summoned).</param>
         private void RunEffects(CardInstance source, int controller, EffectTiming timing, int chosenId, int triggerId)
@@ -118,10 +132,15 @@ namespace LucidNightmares.Duel
                 if (card == null || card.Card.Type != CardType.Trap || card.Card.Trigger != trigger) continue;
 
                 owner.SpellTraps[zone] = null;
-                owner.Discard.Add(card);
                 Raise(DuelEventType.TrapFired, owner.Index, card, triggerId);
                 for (var i = 0; i < owner.Rules.TrapActivations; i++)
                     RunEffects(card, owner.Index, EffectTiming.OnPlay, 0, triggerId);
+                if (owner.Rules.TrapsReturnToHand)
+                {
+                    owner.Hand.Add(card);
+                    Raise(DuelEventType.ReturnedToHand, owner.Index, card);
+                }
+                else owner.Discard.Add(card);
                 return;
             }
         }
@@ -172,6 +191,9 @@ namespace LucidNightmares.Duel
             Raise(DuelEventType.CardDiscarded, player.Index, card);
         }
 
+        private void TakeSanityForLostCreature(Duelist owner) =>
+            ChangeSanity(Players[1 - owner.Index], -owner.Rules.SanityTakenPerLostCreature);
+
         /// <summary>Moves cards from the deck straight to the discard pile. Only drawing can lose the duel.</summary>
         private void LoseTopCards(Duelist player, int count)
         {
@@ -205,6 +227,7 @@ namespace LucidNightmares.Duel
             Players[creature.Owner].Discard.Add(creature.Source);
             Raise(DuelEventType.CreatureDestroyed, creature.Owner, creature.Source);
             LoseTopCards(Players[creature.Owner], Players[creature.Owner].Rules.CardsLostPerDestroyedCreature);
+            TakeSanityForLostCreature(Players[creature.Owner]);
             QueueEffects(creature.Source, creature.Owner, EffectTiming.OnDestroyed, 0, 0);
         }
     }

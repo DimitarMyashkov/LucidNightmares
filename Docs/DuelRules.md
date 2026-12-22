@@ -130,22 +130,26 @@ again; the ones passed over can come back.
 | Card | Meaning used | Boon | Curse |
 |---|---|---|---|
 | The Magician | Every trick takes effort | Start with 1 more card | Only 1 spell each turn |
-| Strength | Courage that forgets to be careful | Creatures +1 Attack | Creatures -1 Guard |
+| Strength | Courage that never backs down | A creature that destroys another in battle gets +1 Attack for good | Creatures in Attack stance must attack if they can |
 | The Hermit | The hermit acts alone | Creatures +2 Guard | Only 1 of your creatures can attack each turn |
 | Death | Every ending takes something with it | 1 sacrifice fewer | When your creature is destroyed, lose the top 3 cards of your deck |
 | The Tower | The tower loses a floor | Traps work twice | Only 2 creature zones |
 | The Sun | Overconfidence drops your guard | Start with 5 more Sanity | You cannot choose Guard stance |
 
-Claude proposed these upgrades; they are not approved yet. Each improves one side of the card.
+An upgrade adds a rule that rewards building around the card; the boon and curse stay. Dimitar approved
+these on 2026-12-22.
 
-| Card | Upgraded |
-|---|---|
-| The Magician | 2 spells each turn |
-| Strength | No Guard penalty |
-| The Hermit | 2 of your creatures can attack each turn |
-| Death | 2 sacrifices fewer |
-| The Tower | Also start with 1 more card |
-| The Sun | Start with 10 more Sanity |
+| Card | Playstyle | Upgrade |
+|---|---|---|
+| The Magician | Spells | The spell you cast each turn happens twice |
+| Strength | Raising a champion | Your attacks break through Guard: the difference comes off your opponent's Sanity |
+| The Hermit | One guardian | While you have only one creature, it has +3 Attack and +3 Guard |
+| Death | Sacrifice | Each creature you lose, sacrificed or destroyed, costs your opponent 2 Sanity |
+| The Tower | Traps | A trap that fires returns to your hand |
+| The Sun | All-out attack | A creature that destroys another by attacking can attack again |
+
+- A spell that turns creatures turns them only once when it happens twice.
+- A creature loses what Strength gave it when it leaves the board.
 
 - Lingering Spells count as spells. Setting a trap does not.
 - Sacrificed creatures are not destroyed, so Death takes no card for them.
